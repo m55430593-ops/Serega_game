@@ -180,6 +180,10 @@ cyl(inside,6.65,1.03,-1.3,.22,.22,.12,mat(0xf4f0e8),18);
 cube(inside,9.1,1.35,2.65,1.8,2.7,1.8,glassMat);
 cube(inside,9.1,.08,2.65,1.85,.12,1.85,mat(0x9aa9ad));
 cyl(inside,9.1,2.45,2.65,.055,.055,.75,metal,12);
+/* SOFA FOR DAY THREE: beside the kitchen wall */
+cube(inside,3.55,.42,2.55,2.25,.35,1.05,mat(0x536273));
+cube(inside,3.55,.88,3.02,2.25,.75,.22,mat(0x46586a));
+for(const x of [2.65,4.45])cube(inside,x,.25,2.55,.12,.5,.12,wood);
 /* GARAGE AND STORAGE: accessed through a separate rear doorway */
 cube(inside,0,-.12,-10,10,.25,10,wood);
 cube(inside,0,3.15,-10,10,.2,10,darkwood);
@@ -386,7 +390,7 @@ function updateLegVisibility(){const down=pitch<-.24;legL.visible=down;legR.visi
 // Initial camera orientation: looking slightly down at the kitchen table.
 let yaw=0,pitch=-.20;
 let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0,isSitting=true,gameStarted=false;
-let day=1,dayTwoDogsDone=false,dayThreeVisitorChecked=false,dogsActive=false,dogsChased=0;
+let day=1,dayTwoDogsDone=false,dayThreeVisitorChecked=false,dogsActive=false,dogsChased=0,dayOneVisitorDone=false;
 const dayEl=$('day');
 const dogs=[];
 function makeDog(x,z,color){
@@ -427,7 +431,7 @@ $('begin').onclick=()=>{
  say('Серёга: «Ну, началось. Сначала чайку попьём.»');
 };
 function nextDay(){
- day++;guest=false;visitor.visible=false;seconds=day===1?60:day===2?35:60;dayTwoDogsDone=false;dayThreeVisitorChecked=false;dogsChased=0;dogsActive=day===2;dogs.forEach(d=>d.visible=dogsActive);
+ day++;guest=false;visitor.visible=false;seconds=day===1?60:day===2?35:60;dayTwoDogsDone=false;dayThreeVisitorChecked=false;dayOneVisitorDone=false;dogsChased=0;dogsActive=day===2;dogs.forEach(d=>d.visible=dogsActive);
  if(day===2){hint('День 2. Сегодня нужно выйти во двор и прогнать собак.');say('Серёга: «Второй день. Опять собаки во двор забрели. Пойду прогоню!»');}
  else if(day===3){hint('День 3. Обычный день: чай, диван и отдых. Мужик может прийти с шансом 50%.');say('Серёга: «Третий день. Сегодня отдыхаем, чай пьём и на диване лежим.»');}
  else {hint('Наступил день '+day+'.');say('Серёга: «Новый день начался.»');}
@@ -452,7 +456,7 @@ $('teaBtn').onclick=()=>{
 };
 $('moneyBtn').onclick=()=>{
  if(!guest){say('Серёга: «Мужик ещё не пришёл. Подожди немного.»');return}
- cash+=1000;guest=false;visitor.visible=false;doorTarget=0;
+ cash+=1000;guest=false;visitor.visible=false;doorTarget=0;if(day===1)dayOneVisitorDone=true;
  say('Серёга: «Тыщу дай!» Мужик: «Ладно, держи…» Получено 1000 рублей.');
  hint('Получено 1000 ₽.');renderHUD();
 };
@@ -556,7 +560,7 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
 /* GUEST ARRIVES EVERY 60 SECONDS */
 function visitorArrives(){
- if(guest||isOutside||day===2)return;
+ if(guest||isOutside||day===2||(day===1&&dayOneVisitorDone))return;
  if(day===3&&!dayThreeVisitorChecked){dayThreeVisitorChecked=true;if(Math.random()>=.5){hint('Сегодня мужик не пришёл. Серёга отдыхает.');return;}}
  guest=true;visitor.visible=true;doorTarget=-1.15;
  say('Тук-тук! Мужик открывает дверь: «Здорово! Как дела?» Серёга: «Тыщу дай!»');
@@ -590,6 +594,18 @@ function insideBlocked(x,z){
  if(x < -10.55 || x > 10.55 || z < -14.55 || z > 4.58)return true;
  const blocks=[
   {minX:-1.42,maxX:1.42,minZ:-.82,maxZ:.62},
+  {minX:-5.15,maxX:-4.85,minZ:-4.9,maxZ:-2.2},
+  {minX:-5.15,maxX:-4.85,minZ:2.2,maxZ:4.9},
+  {minX:4.85,maxX:5.15,minZ:-4.9,maxZ:-2.2},
+  {minX:4.85,maxX:5.15,minZ:2.2,maxZ:4.9},
+  {minX:-10.9,maxX:-10.7,minZ:-4.9,maxZ:4.9},
+  {minX:10.7,maxX:10.9,minZ:-4.9,maxZ:4.9},
+  {minX:-10.8,maxX:-5.2,minZ:-5.1,maxZ:-4.9},
+  {minX:5.2,maxX:10.8,minZ:-5.1,maxZ:-4.9},
+  {minX:-10.8,maxX:-5.2,minZ:4.9,maxZ:5.1},
+  {minX:5.2,maxX:10.8,minZ:4.9,maxZ:5.1},
+  {minX:-4.9,maxX:-3.1,minZ:-14.9,maxZ:-14.7},
+  {minX:3.8,maxX:4.9,minZ:-14.9,maxZ:-14.7},
   {minX:-9.2,maxX:-6.8,minZ:-1.75,maxZ:1.4},
   {minX:8.55,maxX:9.65,minZ:-1.75,maxZ:-.55},
   {minX:6.05,maxX:7.25,minZ:-1.7,maxZ:-.9},
@@ -662,6 +678,7 @@ function updateContextActions(){
   if(insideDoorDistance<1.75)actions.push({label:'🚪 Выйти во двор',run:()=>$('doorBtn').click()});
   if(actionDistance(3.0,-5.7)<1.9)actions.push({label:'📦 Зайти в гараж',run:()=>{camera.position.set(0,1.62,-7.2);yaw=0;pitch=0;hint('Ты в гараже. Вокруг полки, коробки и складские вещи.');say('Серёга: «Вот и гараж. Тут у меня склад.»')}});
   if(actionDistance(-8,-.15)<1.9)actions.push({label:'🛏️ Лечь спать',run:sleepToNextDay});
+  if(day>=3&&actionDistance(3.55,2.55)<1.8)actions.push({label:'🛋️ Полежать на диване',run:()=>{camera.position.set(3.55,1.05,2.55);yaw=Math.PI/2;pitch=-.55;say('Серёга: «Вот это жизнь. Лежу, чай пью, никуда не спешу.»');hint('Серёга отдыхает на диване.')}});
   if(actionDistance(0,-7.2)<1.8)actions.push({label:'🍵 Вернуться на кухню',run:()=>{camera.position.set(0,1.62,-3.4);yaw=Math.PI;pitch=0;hint('Ты снова на кухне.')}});
  }
  const maxActions=3;
