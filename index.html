@@ -133,6 +133,7 @@ const lamp=new THREE.PointLight(0xffd99a,50,18);
 lamp.position.set(0,3.5,0);lamp.castShadow=true;scene.add(lamp);
 const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const wood=mat(0x62452d),darkwood=mat(0x38271e),wall=mat(0xb2a879),skin=mat(0xb98262),metal=mat(0xaaa9a1,.4),fabric=mat(0x344d61);
+const glassMat=new THREE.MeshStandardMaterial({color:0xb8d4dc,transparent:true,opacity:.13,roughness:.18});
 const inside=new THREE.Group(),village=new THREE.Group();
 scene.add(inside);scene.add(village);village.visible=false;
 function cube(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -209,7 +210,6 @@ cube(inside,4.45,1.05,.12,.73,.08,.73,metal);
 
 // Wall trim omitted here so it cannot cover the window opening.
 // Window frame and clear glass: the village scenery is visible outside.
-const glassMat=new THREE.MeshStandardMaterial({color:0xb8d4dc,transparent:true,opacity:.13,roughness:.18});
 cube(inside,-3,2.1,-4.88,1.72,1.12,.025,glassMat);
 for(const x of [-3.91,-2.09])cube(inside,x,2.1,-4.82,.09,1.32,.12,darkwood);
 for(const y of [1.47,2.73])cube(inside,-3,y,-4.82,1.9,.09,.12,darkwood);
