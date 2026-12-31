@@ -241,7 +241,7 @@ function fenceZ(x,z1,z2){
  cube(village,x,.48,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
  cube(village,x,.94,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
 }
-fenceZ(-7.5,-11,10);fenceZ(7.5,-11,10);fenceX(-7.5,7.5,10);
+fenceZ(-7.5,-11,10);fenceZ(7.5,-11,10);fenceX(-7.5,-1.35,10);fenceX(1.35,7.5,10);
 fenceX(-7.5,-1.25,-11);fenceX(1.25,7.5,-11);
 for(const x of [-1.25,1.25])fencePost(x,-11);
 cube(village,0,.9,-11,2.5,.12,.13,fenceMat);
@@ -251,13 +251,22 @@ function makeHouse(x,z,scale=1,wallColor=0xb6a078,roofColor=0x69432e){
  cube(g,x,1.35,z,5*scale,2.7,4.2*scale,wm);
  cube(g,x,1.05,z+2.12*scale,2.3*scale,2.1,.12,darkwood);
  cube(g,x,2.3,z+2.19*scale,.9*scale,.8,.06,windowMat);
- const r1=cube(g,x,2.95,z-1.2*scale,5.6*scale,.18,2.9*scale,rm);r1.rotation.x=.52;
- const r2=cube(g,x,2.95,z+1.2*scale,5.6*scale,.18,2.9*scale,rm);r2.rotation.x=-.52;
+ const r1=cube(g,x,2.95,z-1.2*scale,5.6*scale,.18,2.9*scale,rm);r1.rotation.x=-.52;
+ const r2=cube(g,x,2.95,z+1.2*scale,5.6*scale,.18,2.9*scale,rm);r2.rotation.x=.52;
 }
-makeHouse(0,6.1,1,0xb09a72,0x70432f);
-cube(village,0,1.05,8.22,1.15,2.1,.14,darkwood);
-sphere(village,.42,1.05,8.12,.06,mat(0xd7b35e));
-cube(village,0,.18,7.55,2.1,.22,1.15,dirt);
+/* PLAYER'S HOUSE: real front doorway, with a walkable opening */
+const homeWallMat=mat(0xb09a72),homeRoofMat=mat(0x70432f);
+cube(village,0,1.35,4.0,5,.2,4.2,homeWallMat);
+cube(village,-2.4,1.35,6.1,.2,2.7,4.2,homeWallMat);
+cube(village,2.4,1.35,6.1,.2,2.7,4.2,homeWallMat);
+cube(village,-1.65,1.35,8.2,1.7,2.7,.2,homeWallMat);
+cube(village,1.65,1.35,8.2,1.7,2.7,.2,homeWallMat);
+cube(village,0,2.55,8.2,1.6,.3,.2,homeWallMat);
+const homeDoor=cube(village,0,1.08,8.28,1.42,2.16,.10,darkwood);
+const homeKnob=sphere(village,.48,1.08,8.20,.06,mat(0xd7b35e));
+const homeRoofA=cube(village,0,2.95,4.9,5.6,.18,2.9,homeRoofMat);homeRoofA.rotation.x=-.52;
+const homeRoofB=cube(village,0,2.95,7.3,5.6,.18,2.9,homeRoofMat);homeRoofB.rotation.x=.52;
+cube(village,0,.18,8.9,2.1,.22,1.15,dirt);
 makeHouse(-14,-9,.9,0xc1ad82,0x5d4938);
 makeHouse(14,-13,1.05,0x9f9d83,0x813f31);
 makeHouse(-15,9,.85,0xb59b75,0x6b5038);
@@ -357,7 +366,7 @@ $('thermoBtn').onclick=()=>{
 };
 function enterOutside(){
  isOutside=true;inside.visible=false;village.visible=true;
- camera.position.set(0,1.62,6.75);yaw=0;pitch=0;doorTarget=-1.15;
+ camera.position.set(0,1.62,9.25);yaw=0;pitch=0;doorTarget=0;
  $('mapWrap').style.display='block';hint('Ты во дворе. Осмотрись: вокруг деревня, а забор отмечает твой участок.');
  say('Серёга: «Вышел во двор. Вон соседские дома, а это мой участок.»');
 }
@@ -373,8 +382,8 @@ $('doorBtn').onclick=()=>{
   if(d>1.85){say('Серёга: «Дверь вон там, подойди к ней.»');return}
   enterOutside();
  }else{
-  const d=Math.hypot(camera.position.x,camera.position.z-8.0);
-  if(d>2.1){say('Серёга: «Дом там, через двор. Подойди к двери.»');return}
+  const d=Math.hypot(camera.position.x,camera.position.z-8.25);
+  if(d>1.9){say('Серёга: «Дом там, через двор. Подойди к двери.»');return}
   enterInside();
  }
  renderHUD();
@@ -458,6 +467,49 @@ function drawMap(){
  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(me[0],me[1]);ctx.lineTo(me[0]-Math.sin(yaw)*12,me[1]-Math.cos(yaw)*12);ctx.stroke();
 }
 
+/* SIMPLE SOLID COLLISIONS */
+function circleHitsBox(x,z,b,r=.30){
+ const qx=Math.max(b.minX,Math.min(x,b.maxX));
+ const qz=Math.max(b.minZ,Math.min(z,b.maxZ));
+ return (x-qx)*(x-qx)+(z-qz)*(z-qz)<r*r;
+}
+function insideBlocked(x,z){
+ if(x < -4.58 || x > 4.58 || z < -4.58 || z > 4.58)return true;
+ const blocks=[
+  {minX:-1.42,maxX:1.42,minZ:-.96,maxZ:.72}, // kitchen table
+  {minX:-4.12,maxX:-2.08,minZ:-4.95,maxZ:-4.05}, // radiator
+  {minX:3.25,maxX:4.65,minZ:-3.2,maxZ:-2.0}, // cooker
+  {minX:2.82,maxX:4.78,minZ:-2.25,maxZ:-1.05} // cupboards
+ ];
+ return blocks.some(b=>circleHitsBox(x,z,b));
+}
+const villageHouses=[
+ {x:-14,z:-9,hx:2.35,hz:2.05},
+ {x:14,z:-13,hx:2.8,hz:2.25},
+ {x:-15,z:9,hx:2.25,hz:1.9},
+ {x:15,z:12,hx:2.55,hz:2.15},
+ {x:0,z:-16,hx:2.6,hz:2.25}
+];
+const villageTrees=[[-10,-15],[10,-17],[-18,-3],[18,-4],[-12,14],[12,16],[-3,20],[6,22]];
+function outsideBlocked(x,z){
+ if(x < -27 || x > 27 || z < -25 || z > 27)return true;
+ // Main house collision, leaving only the front doorway open.
+ if(circleHitsBox(x,z,{minX:-2.62,maxX:2.62,minZ:3.88,maxZ:8.32})){
+  const inDoor=Math.abs(x)<.86 && z>7.55;
+  if(!inDoor)return true;
+ }
+ // Neighbouring buildings.
+ for(const b of villageHouses){
+  if(circleHitsBox(x,z,{minX:b.x-b.hx,maxX:b.x+b.hx,minZ:b.z-b.hz,maxZ:b.z+b.hz}))return true;
+ }
+ // Trees.
+ for(const [tx,tz] of villageTrees)if(Math.hypot(x-tx,z-tz)<.85)return true;
+ // Fence line; leave the central front gate and rear gate open.
+ if(Math.abs(x)>7.18 && z>-11.5 && z<10.5)return true;
+ if(z>9.75 && Math.abs(x)>1.55)return true;
+ if(z<-10.75 && Math.abs(x)>1.55)return true;
+ return false;
+}
 /* MAIN LOOP */
 let last=performance.now(),guestAcc=0,heatAcc=0,walkPhase=0;
 const baseEye=1.34;
@@ -479,15 +531,17 @@ function animate(now){
   dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/n;
   dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)/n;
   const speed=isOutside?3.4:2.45;
-  camera.position.x+=dx*speed*dt;camera.position.z+=dz*speed*dt;
+  const stepX=dx*speed*dt,stepZ=dz*speed*dt;
+  const nextX=camera.position.x+stepX,nextZ=camera.position.z+stepZ;
+  // Resolve each axis separately so the player slides along furniture and walls.
+  if(isOutside){
+   if(!outsideBlocked(nextX,camera.position.z))camera.position.x=nextX;
+   if(!outsideBlocked(camera.position.x,nextZ))camera.position.z=nextZ;
+  }else{
+   if(!insideBlocked(nextX,camera.position.z))camera.position.x=nextX;
+   if(!insideBlocked(camera.position.x,nextZ))camera.position.z=nextZ;
+  }
   walkPhase+=dt*10;
- }
- if(isOutside){
-  camera.position.x=Math.max(-24,Math.min(24,camera.position.x));
-  camera.position.z=Math.max(-23,Math.min(26,camera.position.z));
- }else{
-  camera.position.x=Math.max(-4.35,Math.min(4.35,camera.position.x));
-  camera.position.z=Math.max(-4.35,Math.min(4.35,camera.position.z));
  }
  camera.position.y=(isOutside?1.62:baseEye)+(moving?Math.abs(Math.sin(walkPhase))*.025:0);
  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
@@ -497,7 +551,7 @@ function animate(now){
  heldThermo.rotation.x=-swing*.18;
  updateLegVisibility();
  const nearInsideDoor=!isOutside&&Math.hypot(camera.position.x-3.6,camera.position.z+4.15)<1.85;
- const nearOutsideDoor=isOutside&&Math.hypot(camera.position.x,camera.position.z+3.25)<2.1;
+ const nearOutsideDoor=isOutside&&Math.hypot(camera.position.x,camera.position.z-8.25)<1.9;
  $('doorBtn').disabled=!(nearInsideDoor||nearOutsideDoor);
  if(nearInsideDoor||nearOutsideDoor)hint(isOutside?'Ты у входа. Нажми «Вернуться домой».':'Ты возле входной двери. Можно выйти во двор.');
  if(isOutside)drawMap();
