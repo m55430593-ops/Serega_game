@@ -65,6 +65,22 @@ h1{color:#e5bd72;margin-top:0}
  #movePad,#lookZone{display:none}
  #dialog{bottom:82px}
 }
+
+#controls{display:none!important}
+#interactionPanel{
+ display:none;position:fixed;left:50%;bottom:190px;transform:translateX(-50%);
+ width:min(92vw,390px);z-index:18;pointer-events:none;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+}
+#interactionPanel:empty{display:none}
+#interactionPanel button{
+ pointer-events:auto;width:100%;min-height:48px;padding:9px 7px;
+ font-size:13px;white-space:normal;background:#4b3825f2;
+ border:1px solid #e0bd7d;box-shadow:0 3px 14px #0008;
+}
+#interactionPanel button:active{background:#795b32}
+#start #voiceToggle{margin:0 8px 10px}
+@media(min-width:800px){#interactionPanel{bottom:105px;width:min(90vw,560px)}}
 </style>
 </head>
 <body>
@@ -73,7 +89,7 @@ h1{color:#e5bd72;margin-top:0}
 <p>Ты — Серёга. На телефоне удерживай джойстик слева для движения и одновременно веди пальцем по правой части экрана для поворота камеры. На компьютере используй WASD и мышь.</p>
 <p><b>Телефон:</b> слева кнопки движения, справа веди пальцем по экрану, чтобы вращать камеру. Можно делать это одновременно.</p>
 <p><b>Компьютер:</b> WASD — движение, мышь — обзор.</p>
-<button id="begin">ВОЙТИ В ДОМ</button>
+<button id="voiceToggle">🔊 Озвучка: ВКЛ</button><button id="begin">ВОЙТИ В ДОМ</button>
 </div></div>
 <div id="hud">
  <div id="top"><span>💵 <b id="cash">0</b> ₽</span><span>🌡️ Батарея: <b id="temp">65</b>°C</span><span>🚪 Мужик через: <b id="timer">60</b> сек.</span></div>
@@ -90,8 +106,8 @@ h1{color:#e5bd72;margin-top:0}
  <button id="heatBtn">🔥 Выключить батарею</button>
  <button id="thermoBtn">🧪 Взять градусник</button>
  <button id="doorBtn" disabled>🚪 Подойти к двери</button>
- <button id="voiceToggle">🔊 Озвучка: ВКЛ</button>
-</div>
+ </div>
+<div id="interactionPanel"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
@@ -129,7 +145,7 @@ cube(inside,0,3.15,0,10,.2,10,darkwood);
 cube(inside,0,1.5,-5,10,3,.2,wall);
 cube(inside,-5,1.5,0,.2,3,10,wall);
 cube(inside,5,1.5,0,.2,3,10,wall);
-cube(inside,0,1.5,5,10,3,.2,wall);
+cube(inside,-2.5,1.5,5,5,3,.2,wall);\ncube(inside,2.5,1.5,5,5,3,.2,wall);\ncube(inside,0,2.65,5,1.0,.7,.2,wall);
 /* KITCHEN DETAILS */
 cube(inside,3.8,2.25,-1.7,1.8,.72,.72,wood);
 cube(inside,3.8,1.75,-1.7,1.82,.08,.76,darkwood);
@@ -220,7 +236,7 @@ limb(visitor,[.17,.73,0],[.19,.39,.015],.14,visitorPants);
 limb(visitor,[.19,.39,.015],[.19,.12,.08],.105,visitorPants);
 capsule(visitor,-.19,.09,.16,.105,.13,visitorShoe);
 capsule(visitor,.19,.09,.16,.105,.13,visitorShoe);
-visitor.position.set(2.75,0,-3.9);
+visitor.position.set(0,0,4.0);visitor.rotation.y=Math.PI;
 visitor.rotation.y=0;
 visitor.visible=false;
 inside.add(visitor);
@@ -228,7 +244,7 @@ inside.add(visitor);
 /* OUTDOOR VILLAGE: GROUND, HOME, FENCE, GATE, NEIGHBOURS */
 const grass=mat(0x62724b),dirt=mat(0x8a7657),fenceMat=mat(0x775638),roof=mat(0x69432e),houseWall=mat(0xb6a078),windowMat=mat(0x7b9aa6);
 cube(village,0,-.18,0,60,.25,60,grass);
-cube(village,0,-.035,-20,4,.035,28,dirt);
+cube(village,0,-.035,24,4,.035,20,dirt);
 function fencePost(x,z){cube(village,x,.65,z,.14,1.3,.14,fenceMat)}
 function fenceX(x1,x2,z){
  for(let x=x1;x<=x2+.1;x+=1.5)fencePost(x,z);
@@ -305,7 +321,7 @@ function updateLegVisibility(){const down=pitch<-.24;legL.visible=down;legR.visi
 /* GAME STATE AND VOICE */
 // Initial camera orientation: looking slightly down at the kitchen table.
 let yaw=0,pitch=-.20;
-let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0;
+let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0,isSitting=true;
 let voiceOn=true,ruVoices=[];
 function loadVoices(){if('speechSynthesis'in window)ruVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'))}
 if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
@@ -334,6 +350,19 @@ $('begin').onclick=()=>{
  hint('Ты сидишь на кухне. Чай и градусник уже лежат перед тобой на столе.');
  say('Серёга: «Ну, началось. Сначала чайку попьём.»');
 };
+function standUp(){
+ if(!isSitting)return;
+ isSitting=false;camera.position.set(0,1.62,2.72);
+ say('Серёга: «Так, встал. Что тут у нас на кухне?»');
+ hint('Ты встал со стула.');
+}
+function sitDown(){
+ if(isSitting)return;
+ isSitting=true;camera.position.set(0,1.34,1.35);
+ yaw=0;pitch=-.20;
+ say('Серёга: «Присяду-ка я. Чай сам себя не выпьет.»');
+ hint('Ты сел за стол.');
+}
 $('teaBtn').onclick=()=>{
  teaCount++;say(teaCount%2?'Серёга: «Чайку бы с сахарком…»':'Серёга: «О, хорошо пошёл чаёк!»');
  hint('Ты попил чаю.');cup.rotation.z=.12;setTimeout(()=>cup.rotation.z=0,320);
@@ -365,25 +394,25 @@ $('thermoBtn').onclick=()=>{
  hint('Температура проверена у батареи.');thermoHeld=false;heldThermo.visible=false;thermometerItem.visible=true;renderHUD();
 };
 function enterOutside(){
- isOutside=true;inside.visible=false;village.visible=true;
- camera.position.set(0,1.62,9.25);yaw=0;pitch=0;doorTarget=0;
- $('mapWrap').style.display='block';hint('Ты во дворе. Осмотрись: вокруг деревня, а забор отмечает твой участок.');
- say('Серёга: «Вышел во двор. Вон соседские дома, а это мой участок.»');
+ isOutside=true;inside.visible=false;village.visible=true;isSitting=false;
+ camera.position.set(0,1.62,9.25);yaw=0;pitch=0;doorTarget=Math.PI/2;homeDoor.rotation.y=-Math.PI/2;
+ $('mapWrap').style.display='block';hint('Ты во дворе. Впереди двор и забор, позади — вход в дом.');
+ say('Серёга: «Вышел во двор. Где там соседские дома?»');
 }
 function enterInside(){
- isOutside=false;village.visible=false;inside.visible=true;
- camera.position.set(0,1.34,1.35);yaw=0;pitch=-.20;doorTarget=0;
- $('mapWrap').style.display='none';hint('Ты снова дома. Ты сидишь на стуле за столом. Чай перед тобой, батарея у стены.');
- say('Серёга: «Ну вот, дома. Где мой чай?»');
+ isOutside=false;village.visible=false;inside.visible=true;isSitting=false;
+ camera.position.set(0,1.62,3.65);yaw=0;pitch=0;doorTarget=0;homeDoor.rotation.y=0;
+ $('mapWrap').style.display='none';hint('Ты в доме у входа. На кухне стол, чай и термометр.');
+ say('Серёга: «Ну вот, дома. Пойду на кухню.»');
 }
 $('doorBtn').onclick=()=>{
  if(!isOutside){
-  const d=Math.hypot(camera.position.x-3.6,camera.position.z-(-4.15));
-  if(d>1.85){say('Серёга: «Дверь вон там, подойди к ней.»');return}
+  const d=Math.hypot(camera.position.x,camera.position.z-4.0);
+  if(d>1.75){say('Серёга: «Входная дверь впереди. Подойди ближе.»');return}
   enterOutside();
  }else{
-  const d=Math.hypot(camera.position.x,camera.position.z-8.25);
-  if(d>1.9){say('Серёга: «Дом там, через двор. Подойди к двери.»');return}
+  const d=Math.hypot(camera.position.x,camera.position.z-9.25);
+  if(d>2.15){say('Серёга: «Вход в дом позади. Подойди к двери.»');return}
   enterInside();
  }
  renderHUD();
@@ -476,11 +505,13 @@ function circleHitsBox(x,z,b,r=.30){
 function insideBlocked(x,z){
  if(x < -4.58 || x > 4.58 || z < -4.58 || z > 4.58)return true;
  const blocks=[
-  {minX:-1.42,maxX:1.42,minZ:-.96,maxZ:.72}, // kitchen table
+  {minX:-1.42,maxX:1.42,minZ:-.82,maxZ:.62}, // solid kitchen table
   {minX:-4.12,maxX:-2.08,minZ:-4.95,maxZ:-4.05}, // radiator
-  {minX:3.25,maxX:4.65,minZ:-3.2,maxZ:-2.0}, // cooker
-  {minX:2.82,maxX:4.78,minZ:-2.25,maxZ:-1.05} // cupboards
+  {minX:3.35,maxX:4.48,minZ:-3.15,maxZ:-2.05}, // cooker
+  {minX:2.82,maxX:4.82,minZ:-2.25,maxZ:-1.05}, // cabinets
+  {minX:4.02,maxX:4.90,minZ:.02,maxZ:.98} // fridge at right wall
  ];
+ if(!isSitting)blocks.push({minX:-.68,maxX:.68,minZ:1.26,maxZ:2.38}); // chair
  return blocks.some(b=>circleHitsBox(x,z,b));
 }
 const villageHouses=[
@@ -493,24 +524,61 @@ const villageHouses=[
 const villageTrees=[[-10,-15],[10,-17],[-18,-3],[18,-4],[-12,14],[12,16],[-3,20],[6,22]];
 function outsideBlocked(x,z){
  if(x < -27 || x > 27 || z < -25 || z > 27)return true;
- // Main house collision, leaving only the front doorway open.
+ // Main house; only the real front doorway is passable.
  if(circleHitsBox(x,z,{minX:-2.62,maxX:2.62,minZ:3.88,maxZ:8.32})){
-  const inDoor=Math.abs(x)<.86 && z>7.55;
+  const inDoor=Math.abs(x)<.80 && z>7.55;
   if(!inDoor)return true;
  }
- // Neighbouring buildings.
  for(const b of villageHouses){
   if(circleHitsBox(x,z,{minX:b.x-b.hx,maxX:b.x+b.hx,minZ:b.z-b.hz,maxZ:b.z+b.hz}))return true;
  }
- // Trees.
  for(const [tx,tz] of villageTrees)if(Math.hypot(x-tx,z-tz)<.85)return true;
- // Fence line; leave the central front gate and rear gate open.
- if(Math.abs(x)>7.18 && z>-11.5 && z<10.5)return true;
- if(z>9.75 && Math.abs(x)>1.55)return true;
- if(z<-10.75 && Math.abs(x)>1.55)return true;
+ // Side fence rails.
+ if(Math.abs(x)>7.18 && z>-15.5 && z<15.5)return true;
+ // Rear fence is solid; front fence has a wide central gate.
+ if(z>14.72 && Math.abs(x)>1.55)return true;
+ if(z<-14.72)return true;
  return false;
 }
-/* MAIN LOOP */
+let lastActionSignature="";
+function actionDistance(x,z){return Math.hypot(camera.position.x-x,camera.position.z-z)}
+function updateContextActions(){
+ const actions=[];
+ const chairDistance=actionDistance(0,1.82);
+ const teaDistance=actionDistance(.42,-.18);
+ const thermoDistance=actionDistance(.98,-.24);
+ const radiatorDistance=actionDistance(-3.1,-4.55);
+ const insideDoorDistance=actionDistance(0,4.0);
+ const outsideDoorDistance=actionDistance(0,9.25);
+ const visitorDistance=actionDistance(visitor.position.x,visitor.position.z);
+ if(isOutside){
+  if(outsideDoorDistance<2.25)actions.push({label:'🏠 Войти в дом',run:()=>$('doorBtn').click()});
+ }else{
+  if(isSitting)actions.push({label:'🪑 Встать со стула',run:standUp});
+  else if(chairDistance<1.35)actions.push({label:'🪑 Сесть на стул',run:sitDown});
+  if(teaDistance<1.85)actions.push({label:'☕ Попить чаю',run:()=>$('teaBtn').click()});
+  if(!thermoHeld&&thermoDistance<2.15)actions.push({label:'🧪 Взять термометр',run:()=>$('thermoBtn').click()});
+  if(thermoHeld&&radiatorDistance<1.75)actions.push({label:'🌡️ Измерить температуру',run:()=>$('thermoBtn').click()});
+  if(radiatorDistance<1.75)actions.push({label:heat?'🔥 Выключить батарею':'♨️ Включить батарею',run:()=>$('heatBtn').click()});
+  if(guest&&visitorDistance<2.8)actions.push({label:'💸 Потребовать 1000 рублей',run:()=>$('moneyBtn').click()});
+  if(insideDoorDistance<1.75)actions.push({label:'🚪 Выйти во двор',run:()=>$('doorBtn').click()});
+ }
+ const maxActions=3;
+ const selected=actions.slice(0,maxActions);
+ const signature=selected.map(a=>a.label).join('|');
+ const panel=$('interactionPanel');
+ if(signature===lastActionSignature)return;
+ lastActionSignature=signature;
+ panel.replaceChildren();
+ if(!selected.length){panel.style.display='none';return}
+ panel.style.display='grid';
+ for(const action of selected){
+  const b=document.createElement('button');b.type='button';b.textContent=action.label;
+  b.addEventListener('click',action.run);
+  panel.appendChild(b);
+ }
+}
+\n/* MAIN LOOP */
 let last=performance.now(),guestAcc=0,heatAcc=0,walkPhase=0;
 const baseEye=1.34;
 function animate(now){
@@ -525,7 +593,7 @@ function animate(now){
  }
  const f=((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0)+mobile.f;
  const s=((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0)+mobile.s;
- const moving=Math.hypot(f,s)>.08;let dx=0,dz=0;
+ const moving=!isSitting&&Math.hypot(f,s)>.08;let dx=0,dz=0;
  if(moving){
   const n=Math.max(1,Math.hypot(f,s));
   dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/n;
@@ -543,7 +611,7 @@ function animate(now){
   }
   walkPhase+=dt*10;
  }
- camera.position.y=(isOutside?1.62:baseEye)+(moving?Math.abs(Math.sin(walkPhase))*.025:0);
+ camera.position.y=(isOutside?1.62:(isSitting?1.34:1.62))+(moving?Math.abs(Math.sin(walkPhase))*.025:0);
  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
  const swing=moving?Math.sin(walkPhase)*.34:Math.sin(now*.0014)*.025;
  armL.rotation.x=swing;armR.rotation.x=-swing;
