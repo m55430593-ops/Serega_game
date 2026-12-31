@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#101018">
 <title>Серёга 3D — Тысяча и чай</title>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
 body{margin:0;overflow:hidden;background:#111;color:#fff;font:15px system-ui}
 canvas{display:block;touch-action:none}
 #hud{position:fixed;inset:0;pointer-events:none}
@@ -95,6 +96,9 @@ h1{color:#e5bd72;margin-top:0}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+document.addEventListener('contextmenu',e=>e.preventDefault(),{passive:false});
+document.addEventListener('selectstart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dragstart',e=>e.preventDefault(),{passive:false});
 if(!window.THREE){$('hint').textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет и обнови страницу.';return}
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9b9a83);
@@ -166,12 +170,60 @@ cyl(thermometerItem,-.19,0,0,.05,.05,.09,mat(0xe5e2d8),12).rotation.z=Math.PI/2;
 cube(thermometerItem,.07,.008,0,.16,.018,.014,mat(0xc94c42));
 thermometerItem.position.set(.98,1.16,-.24);thermometerItem.rotation.z=.18;inside.add(thermometerItem);
 
-/* VISITOR MODEL */
+/* VISITOR MODEL: HUMANOID SHAPE, FACE, CLOTHES, ARMS AND LEGS */
 const visitor=new THREE.Group();
-cube(visitor,0,1,0,.65,1,.38,mat(0x6a5545));
-sphere(visitor,0,1.68,0,.25,skin);
-sphere(visitor,0,1.82,-.02,.255,mat(0x35271f));
-visitor.position.set(3.55,0,-3.7);visitor.visible=false;inside.add(visitor);
+const visitorSkin=mat(0xc58b6a),visitorHair=mat(0x30251f),visitorShirt=mat(0x586b75),visitorPants=mat(0x282d37),visitorShoe=mat(0x171719);
+function capsule(parent,x,y,z,r,len,m){
+ const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),m);
+ o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
+}
+function limb(parent,a,b,r,m){
+ const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(vb,va);
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,dir.length(),12),m);
+ o.position.copy(va).add(vb).multiplyScalar(.5);
+ o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+ o.castShadow=true;o.receiveShadow=true;parent.add(o);
+ const joint=new THREE.Mesh(new THREE.SphereGeometry(r*.83,12,10),m);
+ joint.position.copy(vb);joint.castShadow=true;parent.add(joint);
+ return o;
+}
+// Body and neck
+capsule(visitor,0,1.08,0,.34,.55,visitorShirt);
+cyl(visitor,0,1.53,0,.105,.105,.22,visitorSkin,12);
+// Head, hair, ears
+sphere(visitor,0,1.82,.015,.265,visitorSkin);
+sphere(visitor,0,1.99,-.015,.275,visitorHair);
+sphere(visitor,-.27,1.82,0,.065,visitorSkin);
+sphere(visitor,.27,1.82,0,.065,visitorSkin);
+// Face turned toward the player (+Z)
+sphere(visitor,-.095,1.86,.245,.042,mat(0xf1e8dc));
+sphere(visitor,.095,1.86,.245,.042,mat(0xf1e8dc));
+sphere(visitor,-.095,1.86,.28,.021,mat(0x26201d));
+sphere(visitor,.095,1.86,.28,.021,mat(0x26201d));
+const nose=sphere(visitor,0,1.78,.285,.052,visitorSkin);
+const mouth=cube(visitor,0,1.69,.258,.105,.018,.018,mat(0x693d35));
+// Collar and shirt details
+cube(visitor,0,1.43,.04,.3,.11,.39,mat(0x394b59));
+for(let y=1.27;y>0.85;y-=.12)sphere(visitor,0,y,.344,.018,mat(0xd8d1bd));
+cube(visitor,-.20,1.25,.285,.17,.17,.025,mat(0x667b83));
+// Arms with sleeves, forearms and hands
+limb(visitor,[-.34,1.34,0],[-.48,.98,.08],.115,visitorShirt);
+limb(visitor,[-.48,.98,.08],[-.43,.70,.19],.075,visitorSkin);
+sphere(visitor,-.43,.65,.20,.085,visitorSkin);
+limb(visitor,[.34,1.34,0],[.48,.98,.08],.115,visitorShirt);
+limb(visitor,[.48,.98,.08],[.43,.70,.19],.075,visitorSkin);
+sphere(visitor,.43,.65,.20,.085,visitorSkin);
+// Trouser legs, knees, lower legs and shoes
+limb(visitor,[-.17,.73,0],[-.19,.39,.015],.14,visitorPants);
+limb(visitor,[-.19,.39,.015],[-.19,.12,.08],.105,visitorPants);
+limb(visitor,[.17,.73,0],[.19,.39,.015],.14,visitorPants);
+limb(visitor,[.19,.39,.015],[.19,.12,.08],.105,visitorPants);
+capsule(visitor,-.19,.09,.16,.105,.13,visitorShoe);
+capsule(visitor,.19,.09,.16,.105,.13,visitorShoe);
+visitor.position.set(2.75,0,-3.9);
+visitor.rotation.y=0;
+visitor.visible=false;
+inside.add(visitor);
 
 /* OUTDOOR VILLAGE: GROUND, HOME, FENCE, GATE, NEIGHBOURS */
 const grass=mat(0x62724b),dirt=mat(0x8a7657),fenceMat=mat(0x775638),roof=mat(0x69432e),houseWall=mat(0xb6a078),windowMat=mat(0x7b9aa6);
