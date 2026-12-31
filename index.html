@@ -142,7 +142,11 @@ function cyl(parent,x,y,z,rt,rb,h,m,n=10){const o=new THREE.Mesh(new THREE.Cylin
 /* HOUSE INTERIOR */
 cube(inside,0,-.12,0,10,.25,10,wood);
 cube(inside,0,3.15,0,10,.2,10,darkwood);
-cube(inside,0,1.5,-5,10,3,.2,wall);
+// Back wall split around a real window opening.
+cube(inside,-4.05,1.5,-5,1.9,3,.2,wall);
+cube(inside,-1.05,1.5,-5,5.9,3,.2,wall);
+cube(inside,-3,0.72,-5,1.8,1.44,.2,wall);
+cube(inside,-3,2.85,-5,1.8,.3,.2,wall);
 cube(inside,-5,1.5,0,.2,3,10,wall);
 cube(inside,5,1.5,0,.2,3,10,wall);
 cube(inside,-2.85,1.5,5,4.3,3,.2,wall);
@@ -158,9 +162,25 @@ cube(inside,4.45,1.05,.5,.72,2.1,.72,mat(0xb8b8b2));
 cube(inside,4.45,1.05,.12,.73,.08,.73,metal);
 
 for(let i=-4.5;i<5;i+=.65)cube(inside,i,1.5,-4.88,.025,2.9,.02,mat(0x85855f));
-cube(inside,-3,2.1,-4.82,1.8,1.2,.08,mat(0x7395a4));
-cube(inside,-3,2.1,-4.73,.08,1.25,.08,darkwood);
-cube(inside,-3,2.1,-4.7,1.8,.08,.08,darkwood);
+// Window frame and clear glass: the village scenery is visible outside.
+const glassMat=new THREE.MeshStandardMaterial({color:0xb8d4dc,transparent:true,opacity:.13,roughness:.18});
+cube(inside,-3,2.1,-4.88,1.72,1.12,.025,glassMat);
+for(const x of [-3.91,-2.09])cube(inside,x,2.1,-4.82,.09,1.32,.12,darkwood);
+for(const y of [1.47,2.73])cube(inside,-3,y,-4.82,1.9,.09,.12,darkwood);
+cube(inside,-3,2.1,-4.80,.07,1.22,.12,darkwood);
+cube(inside,-3,2.1,-4.80,1.82,.07,.12,darkwood);
+// Distant village view, placed beyond the window and visible from the kitchen.
+const windowView=new THREE.Group();scene.add(windowView);
+const viewWall=mat(0xb9a47e),viewRoof=mat(0x67452f),viewTree=mat(0x42633b);
+function windowHouse(x,z,w=3.4){
+ cube(windowView,x,1.25,z,w,2.5,2.6,viewWall);
+ const roofPiece=cube(windowView,x,2.62,z,w+.35,.14,3.0,viewRoof);roofPiece.rotation.x=.08;
+}
+windowHouse(-7,-16,3.8);windowHouse(-2,-20,4.2);windowHouse(4,-17,3.6);
+for(const [x,z] of [[-9,-12],[-4,-13],[1,-14],[7,-12],[3,-23]]){
+ cyl(windowView,x,.85,z,.13,.18,1.7,mat(0x59432e),8);
+ sphere(windowView,x,1.95,z,.82,viewTree);
+}
 const door=cube(inside,0,1.08,4.9,1.4,2.16,.12,wood);
 const knob=sphere(inside,.48,1.08,4.82,.07,mat(0xd7b35e));
 const rad=cube(inside,-3.1,.65,-4.55,1.8,.65,.32,metal);
@@ -354,7 +374,7 @@ $('begin').onclick=()=>{
 };
 function standUp(){
  if(!isSitting)return;
- isSitting=false;camera.position.set(0,1.62,1.0);
+ isSitting=false;camera.position.set(0,1.62,3.05);
  say('Серёга: «Так, встал. Что тут у нас на кухне?»');
  hint('Ты встал со стула.');
 }
