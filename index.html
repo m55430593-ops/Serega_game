@@ -68,7 +68,7 @@ h1{color:#e5bd72;margin-top:0}
 
 #controls{display:none!important}
 #interactionPanel{
- display:none;position:fixed;left:50%;bottom:190px;transform:translateX(-50%);
+ display:none;position:fixed;left:50%;bottom:240px;transform:translateX(-50%);
  width:min(92vw,390px);z-index:18;pointer-events:none;
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
 }
@@ -489,7 +489,7 @@ function drawMap(){
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#62724b';ctx.fillRect(0,0,w,h);
  const scale=4.5,ox=w/2,oy=h/2;
  const pt=(x,z)=>[ox+x*scale,oy+z*scale];
- ctx.fillStyle='#8a7657';let a=pt(-2,-34),b=pt(2,-6);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ ctx.fillStyle='#8a7657';let a=pt(-2,20),b=pt(2,34);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
  ctx.strokeStyle='#c1a875';ctx.lineWidth=5;ctx.strokeRect(ox-7.5*scale,oy-15*scale,15*scale,30*scale);
  ctx.fillStyle='#b8a078';let home=pt(-3,4.1);ctx.fillRect(home[0],home[1],6*scale,4*scale);
  ctx.fillStyle='#ddd0a9';
@@ -556,13 +556,13 @@ function updateContextActions(){
  const outsideDoorDistance=actionDistance(0,9.25);
  const visitorDistance=actionDistance(visitor.position.x,visitor.position.z);
  if(isOutside){
-  if(outsideDoorDistance<2.25)actions.push({label:'🏠 Войти в дом',run:()=>$('doorBtn').click()});
+  if(outsideDoorDistance<1.9)actions.push({label:'🏠 Войти в дом',run:()=>$('doorBtn').click()});
  }else{
   if(isSitting)actions.push({label:'🪑 Встать со стула',run:standUp});
   else if(chairDistance<1.35)actions.push({label:'🪑 Сесть на стул',run:sitDown});
   if(teaDistance<1.85)actions.push({label:'☕ Попить чаю',run:()=>$('teaBtn').click()});
   if(!thermoHeld&&thermoDistance<2.15)actions.push({label:'🧪 Взять термометр',run:()=>$('thermoBtn').click()});
-  if(thermoHeld&&radiatorDistance<1.75)actions.push({label:'🌡️ Измерить температуру',run:()=>$('thermoBtn').click()});
+  if(thermoHeld&&radiatorDistance<1.55)actions.push({label:'🌡️ Измерить температуру',run:()=>$('thermoBtn').click()});
   if(radiatorDistance<1.75)actions.push({label:heat?'🔥 Выключить батарею':'♨️ Включить батарею',run:()=>$('heatBtn').click()});
   if(guest&&visitorDistance<2.8)actions.push({label:'💸 Потребовать 1000 рублей',run:()=>$('moneyBtn').click()});
   if(insideDoorDistance<1.75)actions.push({label:'🚪 Выйти во двор',run:()=>$('doorBtn').click()});
