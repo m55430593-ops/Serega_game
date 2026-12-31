@@ -105,7 +105,7 @@ h1{color:#e5bd72;margin-top:0}
  <button id="moneyBtn">💸 Потребовать тысячу</button>
  <button id="heatBtn">🔥 Выключить батарею</button>
  <button id="thermoBtn">🧪 Взять градусник</button>
- <button id="doorBtn" disabled>🚪 Подойти к двери</button>
+ <button id="doorBtn">🚪 Подойти к двери</button>
  </div>
 <div id="interactionPanel"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -145,7 +145,9 @@ cube(inside,0,3.15,0,10,.2,10,darkwood);
 cube(inside,0,1.5,-5,10,3,.2,wall);
 cube(inside,-5,1.5,0,.2,3,10,wall);
 cube(inside,5,1.5,0,.2,3,10,wall);
-cube(inside,-2.5,1.5,5,5,3,.2,wall);\ncube(inside,2.5,1.5,5,5,3,.2,wall);\ncube(inside,0,2.65,5,1.0,.7,.2,wall);
+cube(inside,-2.85,1.5,5,4.3,3,.2,wall);
+cube(inside,2.85,1.5,5,4.3,3,.2,wall);
+cube(inside,0,2.65,5,1.4,.7,.2,wall);
 /* KITCHEN DETAILS */
 cube(inside,3.8,2.25,-1.7,1.8,.72,.72,wood);
 cube(inside,3.8,1.75,-1.7,1.82,.08,.76,darkwood);
@@ -159,8 +161,8 @@ for(let i=-4.5;i<5;i+=.65)cube(inside,i,1.5,-4.88,.025,2.9,.02,mat(0x85855f));
 cube(inside,-3,2.1,-4.82,1.8,1.2,.08,mat(0x7395a4));
 cube(inside,-3,2.1,-4.73,.08,1.25,.08,darkwood);
 cube(inside,-3,2.1,-4.7,1.8,.08,.08,darkwood);
-const door=cube(inside,3.6,1.25,-4.82,1.25,2.5,.15,wood);
-const knob=sphere(inside,3.12,1.2,-4.7,.07,mat(0xd7b35e));
+const door=cube(inside,0,1.08,4.9,1.4,2.16,.12,wood);
+const knob=sphere(inside,.48,1.08,4.82,.07,mat(0xd7b35e));
 const rad=cube(inside,-3.1,.65,-4.55,1.8,.65,.32,metal);
 for(let i=0;i<9;i++)cube(inside,-3.9+i*.2,.65,-4.35,.07,.56,.08,mat(0x777a78));
 /* SERёGA'S CHAIR: fixed behind the table, player starts seated */
@@ -257,10 +259,10 @@ function fenceZ(x,z1,z2){
  cube(village,x,.48,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
  cube(village,x,.94,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
 }
-fenceZ(-7.5,-11,10);fenceZ(7.5,-11,10);fenceX(-7.5,-1.35,10);fenceX(1.35,7.5,10);
-fenceX(-7.5,-1.25,-11);fenceX(1.25,7.5,-11);
-for(const x of [-1.25,1.25])fencePost(x,-11);
-cube(village,0,.9,-11,2.5,.12,.13,fenceMat);
+fenceZ(-7.5,-15,15);fenceZ(7.5,-15,15);
+fenceX(-7.5,7.5,-15);
+fenceX(-7.5,-1.35,15);fenceX(1.35,7.5,15);
+for(const x of [-1.35,1.35])fencePost(x,15);
 function makeHouse(x,z,scale=1,wallColor=0xb6a078,roofColor=0x69432e){
  const g=new THREE.Group();village.add(g);
  const wm=mat(wallColor),rm=mat(roofColor);
@@ -488,7 +490,7 @@ function drawMap(){
  const scale=4.5,ox=w/2,oy=h/2;
  const pt=(x,z)=>[ox+x*scale,oy+z*scale];
  ctx.fillStyle='#8a7657';let a=pt(-2,-34),b=pt(2,-6);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
- ctx.strokeStyle='#c1a875';ctx.lineWidth=5;ctx.strokeRect(ox-7.5*scale,oy-11*scale,15*scale,21*scale);
+ ctx.strokeStyle='#c1a875';ctx.lineWidth=5;ctx.strokeRect(ox-7.5*scale,oy-15*scale,15*scale,30*scale);
  ctx.fillStyle='#b8a078';let home=pt(-3,4.1);ctx.fillRect(home[0],home[1],6*scale,4*scale);
  ctx.fillStyle='#ddd0a9';
  for(const p of [[-14,-9],[14,-13],[-15,9],[15,12],[0,-16]]){const q=pt(p[0]-2,p[1]-1.5);ctx.fillRect(q[0],q[1],4*scale,3*scale)}
@@ -578,7 +580,8 @@ function updateContextActions(){
   panel.appendChild(b);
  }
 }
-\n/* MAIN LOOP */
+
+/* MAIN LOOP */
 let last=performance.now(),guestAcc=0,heatAcc=0,walkPhase=0;
 const baseEye=1.34;
 function animate(now){
@@ -618,10 +621,7 @@ function animate(now){
  legL.rotation.x=-swing*.85;legR.rotation.x=swing*.85;
  heldThermo.rotation.x=-swing*.18;
  updateLegVisibility();
- const nearInsideDoor=!isOutside&&Math.hypot(camera.position.x-3.6,camera.position.z+4.15)<1.85;
- const nearOutsideDoor=isOutside&&Math.hypot(camera.position.x,camera.position.z-8.25)<1.9;
- $('doorBtn').disabled=!(nearInsideDoor||nearOutsideDoor);
- if(nearInsideDoor||nearOutsideDoor)hint(isOutside?'Ты у входа. Нажми «Вернуться домой».':'Ты возле входной двери. Можно выйти во двор.');
+ updateContextActions();
  if(isOutside)drawMap();
  renderer.render(scene,camera);
 }
