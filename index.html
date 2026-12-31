@@ -1,71 +1,388 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101018"><title>Серёга 3D — Тысяча и чай</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101018">
+<title>Серёга 3D — Тысяча и чай</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#111;color:#fff;font:15px system-ui}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}#top{display:flex;justify-content:space-between;padding:12px;gap:8px;flex-wrap:wrap;text-shadow:0 2px 4px #000}#top span,.bubble{background:#17151bdc;border:1px solid #74664d;border-radius:10px;padding:8px 11px}#dialog{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);width:min(92vw,620px);text-align:center;background:#17151bea;border:1px solid #a58a5b;border-radius:13px;padding:12px 15px;font-size:17px;box-shadow:0 5px 24px #0008}#hint{position:absolute;top:68px;left:50%;transform:translateX(-50%);background:#111b;padding:7px 12px;border-radius:8px;color:#e6d5b4;text-align:center;max-width:90vw}#controls{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 8px}button{pointer-events:auto;border:1px solid #a58a5b;border-radius:10px;background:#29232aee;color:#fff;padding:12px 14px;font-weight:700;font-size:14px;min-height:44px}button:active{background:#725126}#move{position:fixed;left:12px;bottom:95px;display:grid;grid-template-columns:repeat(3,42px);gap:4px;pointer-events:auto}#move button{padding:4px;min-height:38px;opacity:.78}#move button:nth-child(1){grid-column:2}#move button:nth-child(2){grid-column:1}#move button:nth-child(3){grid-column:2}#move button:nth-child(4){grid-column:3}#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff9;transform:translate(-50%,-50%);pointer-events:none}@media(min-width:800px){#move{display:none}#controls{bottom:18px}}#start{position:fixed;inset:0;background:#0c0b10eF;display:grid;place-items:center;text-align:center;padding:25px;z-index:5}#start>div{max-width:520px;background:#201d26;border:1px solid #806c4b;border-radius:18px;padding:25px}h1{color:#e5bd72;margin-top:0}
-
-/* Mobile layout: separate movement pad and action panel */
-#controls{position:fixed;left:auto;right:10px;bottom:12px;width:min(58vw,340px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;z-index:3}
-#controls button{min-width:0;padding:10px 7px;font-size:12px;line-height:1.2;min-height:48px;white-space:normal}
-#move{left:10px;bottom:15px;grid-template-columns:repeat(3,48px);gap:5px;z-index:3}
-#move button{min-height:46px;font-size:19px}
-#dialog{bottom:125px;width:min(94vw,560px);font-size:15px;padding:9px 11px}
-#hint{top:78px;font-size:13px}
-#top{padding:8px;gap:5px}#top span{font-size:12px;padding:6px 8px}
-canvas{touch-action:none}
-@media(min-width:800px){#controls{left:50%;right:auto;transform:translateX(-50%);width:auto;display:flex;bottom:14px}#controls button{font-size:14px;padding:12px 14px}#dialog{bottom:85px}#move{display:none}}
-</style></head><body>
-<div id="start"><div><h1>🏚️ СЕРЁГА 3D</h1><p>Ты — Серёга. Вид от первого лица: ты сидишь за столом в своём старом одноэтажном доме. Жми кнопки, чтобы пить чай, требовать тысячу и следить за батареей.</p><p>Ты играешь за Серёгу от первого лица. На телефоне свайпай по правой части экрана, чтобы осматриваться; слева — движение. Кнопки действий справа внизу.</p><button id="begin">ВОЙТИ В ДОМ</button></div></div>
-<div id="hud"><div id="top"><span>💵 <b id="cash">0</b> ₽</span><span>🌡️ Батарея: <b id="temp">65</b>°C</span><span>🚪 До мужика: <b id="timer">60</b> сек.</span></div><div id="hint">Ты — Серёга. Перед тобой стол, чай и входная дверь.</div><div id="dialog">Серёга: «Ну что стоишь? Чай будешь?»</div></div><div id="cross"></div>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#111;color:#fff;font:15px system-ui}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{display:flex;justify-content:space-between;padding:8px;gap:5px;flex-wrap:wrap;text-shadow:0 2px 4px #000}
+#top span{background:#17151bdc;border:1px solid #74664d;border-radius:9px;padding:6px 8px;font-size:12px}
+#dialog{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);width:min(94vw,560px);text-align:center;background:#17151bea;border:1px solid #a58a5b;border-radius:12px;padding:9px 11px;font-size:15px;box-shadow:0 5px 24px #0008}
+#hint{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#111d;padding:7px 12px;border-radius:8px;color:#e6d5b4;text-align:center;max-width:90vw;font-size:13px}
+#controls{position:fixed;right:10px;bottom:12px;width:min(57vw,350px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;z-index:4}
+button{pointer-events:auto;border:1px solid #a58a5b;border-radius:10px;background:#29232aee;color:#fff;padding:10px 7px;font-weight:700;font-size:12px;line-height:1.2;min-height:48px;white-space:normal}
+button:active{background:#725126}
+button:disabled{opacity:.35}
+#move{position:fixed;left:10px;bottom:16px;display:grid;grid-template-columns:repeat(3,48px);gap:5px;z-index:4;touch-action:none}
+#move button{min-height:46px;font-size:19px;padding:4px;opacity:.86}
+#move button:nth-child(1){grid-column:2}
+#move button:nth-child(2){grid-column:1}
+#move button:nth-child(3){grid-column:2}
+#move button:nth-child(4){grid-column:3}
+#lookZone{display:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff9;transform:translate(-50%,-50%);pointer-events:none}
+#mapWrap{display:none;position:fixed;left:10px;top:94px;z-index:2;width:126px;padding:5px;background:#17151bdc;border:1px solid #a58a5b;border-radius:9px;pointer-events:none}
+#mapWrap span{display:block;text-align:center;font-size:10px;color:#e8d9b8;margin-bottom:3px}
+#map{width:116px;height:116px;display:block}
+#start{position:fixed;inset:0;background:#0c0b10ef;display:grid;place-items:center;text-align:center;padding:22px;z-index:8}
+#start>div{max-width:540px;background:#201d26;border:1px solid #806c4b;border-radius:18px;padding:23px}
+h1{color:#e5bd72;margin-top:0}
+#start button{font-size:15px;padding:13px 20px}
+@media(max-width:799px){
+ #lookZone{display:block;position:fixed;right:0;top:105px;bottom:190px;width:53vw;z-index:2;touch-action:none;background:linear-gradient(90deg,transparent,#ffffff08);border-left:1px dashed #ffffff22}
+ #lookZone span{position:absolute;right:7px;top:8px;color:#fff7;background:#1118;padding:5px 7px;border-radius:7px;font-size:10px}
+}
+@media(min-width:800px){
+ #controls{left:50%;right:auto;transform:translateX(-50%);width:auto;display:flex;bottom:12px}
+ #controls button{font-size:13px;padding:12px;min-width:125px}
+ #move,#lookZone{display:none}
+ #dialog{bottom:82px}
+}
+</style>
+</head>
+<body>
+<div id="start"><div>
+<h1>🏚️ СЕРЁГА 3D</h1>
+<p>Ты играешь за Серёгу от первого лица. Ходи по дому, бери градусник со стола, подходи к батарее и выходи во двор, чтобы посмотреть на деревню.</p>
+<p><b>Телефон:</b> слева кнопки движения, справа веди пальцем по экрану, чтобы вращать камеру. Можно делать это одновременно.</p>
+<p><b>Компьютер:</b> WASD — движение, мышь — обзор.</p>
+<button id="begin">ВОЙТИ В ДОМ</button>
+</div></div>
+<div id="hud">
+ <div id="top"><span>💵 <b id="cash">0</b> ₽</span><span>🌡️ Батарея: <b id="temp">65</b>°C</span><span>🚪 Мужик через: <b id="timer">60</b> сек.</span></div>
+ <div id="hint">Ты — Серёга. На столе чай и градусник.</div>
+ <div id="dialog">Серёга: «Ну что, чай пить будем?»</div>
+</div>
+<div id="mapWrap"><span>КАРТА ДЕРЕВНИ</span><canvas id="map" width="232" height="232"></canvas></div>
+<div id="lookZone"><span>ВОДИ ПАЛЬЦЕМ — ОБЗОР</span></div>
+<div id="cross"></div>
 <div id="move"><button data-m="f">▲</button><button data-m="l">◀</button><button data-m="b">▼</button><button data-m="r">▶</button></div>
-<div id="controls"><button id="tea">☕ Попить чаю</button><button id="money">💸 Потребовать тысячу</button><button id="heat">🔥 Выключить батарею</button><button id="thermo">🌡️ Проверить градусником</button><button id="voiceToggle">🔊 Озвучка: ВКЛ</button></div>
+<div id="controls">
+ <button id="teaBtn">☕ Попить чаю</button>
+ <button id="moneyBtn">💸 Потребовать тысячу</button>
+ <button id="heatBtn">🔥 Выключить батарею</button>
+ <button id="thermoBtn">🧪 Взять градусник</button>
+ <button id="doorBtn" disabled>🚪 Подойти к двери</button>
+ <button id="voiceToggle">🔊 Озвучка: ВКЛ</button>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id);if(!window.THREE){$('hint').textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет и обнови страницу.';return}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9b9a83);scene.fog=new THREE.Fog(0x9b9a83,9,24);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.42,1.05);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5e0c8,0x554638,2));const lamp=new THREE.PointLight(0xffd99a,55,15);lamp.position.set(0,3.5,0);lamp.castShadow=true;scene.add(lamp);
-const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const wood=mat(0x62452d),darkwood=mat(0x38271e),wall=mat(0xb2a879),blue=mat(0x263e56),skin=mat(0xb98262),metal=mat(0xaaa9a1,.4),fabric=mat(0x344d61);
-function cube(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-cube(0,-.12,0,10,.25,10,wood);cube(0,3.15,0,10,.2,10,darkwood);
-cube(0,1.5,-5,10,3, .2,wall);cube(-5,1.5,0,.2,3,10,wall);cube(5,1.5,0,.2,3,10,wall);cube(0,1.5,5,10,3,.2,wall);
-for(let i=-4.5;i<5;i+=.65)cube(i,1.5,-4.88,.025,2.9,.02,mat(0x85855f));
-cube(-3,2.1,-4.82,1.8,1.2,.08,mat(0x7395a4));cube(-3,2.1,-4.73,.08,1.25,.08,darkwood);cube(-3,2.1,-4.7,1.8,.08,.08,darkwood);
-const door=cube(3.6,1.25,-4.82,1.25,2.5,.15,wood);door.rotation.y=0;
-const knob=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),mat(0xd7b35e));knob.position.set(3.12,1.2,-4.7);scene.add(knob);
-const rad=cube(-3.1,.65,-4.55,1.8,.65,.32,metal);for(let i=0;i<9;i++)cube(-3.9+i*.2,.65,-4.35,.07,.56,.08,mat(0x777a78));
-const table=cube(0,.95,-.5,2.6,.15,1.4,darkwood);for(const x of [-1,1])for(const z of [-.45,.45])cube(x,.45,-.5+z,.12,.9,.12,wood);
-const cup=new THREE.Group();const cupmesh=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,.25,20),mat(0xd8d2c3));cupmesh.position.y=.16;cup.add(cupmesh);const tea=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.012,20),mat(0x6b3519));tea.position.y=.29;cup.add(tea);cup.position.set(.55,1.04,-.5);scene.add(cup);
-const bowl=new THREE.Mesh(new THREE.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),mat(0xd9c6a0));bowl.position.set(-.55,1.05,-.5);scene.add(bowl);
-function makeSerega(){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.BoxGeometry(.75,.9,.42),fabric);torso.position.y=1.15;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,24,20),skin);head.position.y=1.82;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x30251f));hair.position.y=1.94;g.add(hair);const nose=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),skin);nose.position.set(0,1.78,.28);g.add(nose);const moustache=new THREE.Mesh(new THREE.BoxGeometry(.36,.07,.08),mat(0x30231e));moustache.position.set(0,1.68,.27);g.add(moustache);for(const x of [-.2,.2]){const arm=cube(x,1.28,.32,.16,.65,.16,fabric);arm.rotation.x=-.7;arm.position.set(x,1.24,.25)}const legs=cube(0,.55,.15,.7,.2,.7,darkwood);g.add(legs);g.position.set(0,0,-1.7);return g}
-// Игрок и есть Серёга: камера стоит на месте его глаз, за столом.\n// Не показываем отдельную модель Серёги перед камерой.
-const visitor=new THREE.Group();const vbody=new THREE.Mesh(new THREE.BoxGeometry(.65,1,.38),mat(0x6a5545));vbody.position.y=1;visitor.add(vbody);const vhead=new THREE.Mesh(new THREE.SphereGeometry(.25,20,16),skin);vhead.position.y=1.68;visitor.add(vhead);visitor.position.set(3.55,0,-3.7);visitor.visible=false;scene.add(visitor);
-let cash=0,temp=65,heat=true,guest=false,guestPaid=false,seconds=60,teaCount=0,doorAngle=0,doorTarget=0;
-const keys={};let mobile={f:false,b:false,l:false,r:false},yaw=0,pitch=0,drag=null;const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('hint').textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет и обнови страницу.';return}
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9b9a83);
+scene.fog=new THREE.Fog(0x9b9a83,18,55);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,120);
+camera.position.set(0,1.55,1.2);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5e0c8,0x554638,2));
+const lamp=new THREE.PointLight(0xffd99a,50,18);
+lamp.position.set(0,3.5,0);lamp.castShadow=true;scene.add(lamp);
+const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const wood=mat(0x62452d),darkwood=mat(0x38271e),wall=mat(0xb2a879),skin=mat(0xb98262),metal=mat(0xaaa9a1,.4),fabric=mat(0x344d61);
+const inside=new THREE.Group(),village=new THREE.Group();
+scene.add(inside);scene.add(village);village.visible=false;
+function cube(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function cyl(parent,x,y,z,rt,rb,h,m,n=10){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+
+/* HOUSE INTERIOR */
+cube(inside,0,-.12,0,10,.25,10,wood);
+cube(inside,0,3.15,0,10,.2,10,darkwood);
+cube(inside,0,1.5,-5,10,3,.2,wall);
+cube(inside,-5,1.5,0,.2,3,10,wall);
+cube(inside,5,1.5,0,.2,3,10,wall);
+cube(inside,0,1.5,5,10,3,.2,wall);
+for(let i=-4.5;i<5;i+=.65)cube(inside,i,1.5,-4.88,.025,2.9,.02,mat(0x85855f));
+cube(inside,-3,2.1,-4.82,1.8,1.2,.08,mat(0x7395a4));
+cube(inside,-3,2.1,-4.73,.08,1.25,.08,darkwood);
+cube(inside,-3,2.1,-4.7,1.8,.08,.08,darkwood);
+const door=cube(inside,3.6,1.25,-4.82,1.25,2.5,.15,wood);
+const knob=sphere(inside,3.12,1.2,-4.7,.07,mat(0xd7b35e));
+const rad=cube(inside,-3.1,.65,-4.55,1.8,.65,.32,metal);
+for(let i=0;i<9;i++)cube(inside,-3.9+i*.2,.65,-4.35,.07,.56,.08,mat(0x777a78));
+const table=cube(inside,0,.95,-.5,2.6,.15,1.4,darkwood);
+for(const x of [-1,1])for(const z of [-.45,.45])cube(inside,x,.45,-.5+z,.12,.9,.12,wood);
+const cup=new THREE.Group();
+const cupmesh=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,.25,20),mat(0xd8d2c3));cupmesh.position.y=.16;cup.add(cupmesh);
+const tea=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.012,20),mat(0x6b3519));tea.position.y=.29;cup.add(tea);
+cup.position.set(.55,1.04,-.5);inside.add(cup);
+const bowl=new THREE.Mesh(new THREE.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),mat(0xd9c6a0));bowl.position.set(-.55,1.05,-.5);inside.add(bowl);
+
+/* PICK-UP THERMOMETER LYING ON THE TABLE */
+const thermometerItem=new THREE.Group();
+cyl(thermometerItem,0,0,0,.035,.035,.45,mat(0xe5e2d8),12).rotation.z=Math.PI/2;
+cyl(thermometerItem,-.19,0,0,.05,.05,.09,mat(0xe5e2d8),12).rotation.z=Math.PI/2;
+cube(thermometerItem,.07,.008,0,.16,.018,.014,mat(0xc94c42));
+thermometerItem.position.set(1.03,1.13,-.62);thermometerItem.rotation.z=.18;inside.add(thermometerItem);
+
+/* VISITOR MODEL */
+const visitor=new THREE.Group();
+cube(visitor,0,1,0,.65,1,.38,mat(0x6a5545));
+sphere(visitor,0,1.68,0,.25,skin);
+sphere(visitor,0,1.82,-.02,.255,mat(0x35271f));
+visitor.position.set(3.55,0,-3.7);visitor.visible=false;inside.add(visitor);
+
+/* OUTDOOR VILLAGE: GROUND, HOME, FENCE, GATE, NEIGHBOURS */
+const grass=mat(0x62724b),dirt=mat(0x8a7657),fenceMat=mat(0x775638),roof=mat(0x69432e),houseWall=mat(0xb6a078),windowMat=mat(0x7b9aa6);
+cube(village,0,-.18,0,60,.25,60,grass);
+cube(village,0,-.035,17,4,.035,30,dirt);
+function fencePost(x,z){cube(village,x,.65,z,.14,1.3,.14,fenceMat)}
+function fenceX(x1,x2,z){
+ for(let x=x1;x<=x2+.1;x+=1.5)fencePost(x,z);
+ const mid=(x1+x2)/2,len=x2-x1;
+ cube(village,mid,.48,z,len, .09,.09,fenceMat);
+ cube(village,mid,.94,z,len, .09,.09,fenceMat);
+}
+function fenceZ(x,z1,z2){
+ for(let z=z1;z<=z2+.1;z+=1.5)fencePost(x,z);
+ cube(village,x,.48,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
+ cube(village,x,.94,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
+}
+fenceZ(-7.5,-11,10);fenceZ(7.5,-11,10);fenceX(-7.5,7.5,-11);
+fenceX(-7.5,-1.25,10);fenceX(1.25,7.5,10);
+for(const x of [-1.25,1.25])fencePost(x,10);
+cube(village,0,.9,10,2.5,.12,.13,fenceMat);
+function makeHouse(x,z,scale=1,wallColor=0xb6a078,roofColor=0x69432e){
+ const g=new THREE.Group();village.add(g);
+ const wm=mat(wallColor),rm=mat(roofColor);
+ cube(g,x,1.35,z,5*scale,2.7,4.2*scale,wm);
+ cube(g,x,1.05,z+2.12*scale,2.3*scale,2.1,.12,darkwood);
+ cube(g,x,2.3,z+2.19*scale,.9*scale,.8,.06,windowMat);
+ const r1=cube(g,x,2.95,z-1.2*scale,5.6*scale,.18,2.9*scale,rm);r1.rotation.x=.52;
+ const r2=cube(g,x,2.95,z+1.2*scale,5.6*scale,.18,2.9*scale,rm);r2.rotation.x=-.52;
+}
+makeHouse(0,-16,1,0xb09a72,0x70432f);
+makeHouse(-14,-9,.9,0xc1ad82,0x5d4938);
+makeHouse(14,-13,1.05,0x9f9d83,0x813f31);
+makeHouse(-15,9,.85,0xb59b75,0x6b5038);
+makeHouse(15,12,.95,0xb9a77e,0x754b31);
+function tree(x,z,s=1){
+ cyl(village,x,.9*s,z,.18*s,.25*s,1.8*s,mat(0x57412c),8);
+ sphere(village,x,2.0*s,z,.95*s,mat(0x405d36));
+ sphere(village,x-.45*s,1.75*s,z+.1*s,.65*s,mat(0x4e6b3d));
+}
+for(const p of [[-10,-15],[10,-17],[-18,-3],[18,-4],[-12,14],[12,16],[-3,20],[6,22]])tree(p[0],p[1],.9);
+
+/* FIRST-PERSON ARMS, HANDS, THERMOMETER, LEGS */
+const viewModel=new THREE.Group();camera.add(viewModel);
+const armL=new THREE.Group(),armR=new THREE.Group();
+function makeArm(parent,x){
+ const g=new THREE.Group();g.position.set(x,-.47,-.72);parent.add(g);
+ const sleeve=cyl(g,0,-.08,0,.105,.14,.48,fabric,12);sleeve.rotation.z=x<0?-.42:.42;
+ sphere(g,0,.19,0,.115,skin);
+ return g;
+}
+makeArm(armL,-.42);makeArm(armR,.42);viewModel.add(armL);viewModel.add(armR);
+const heldThermo=new THREE.Group();cyl(heldThermo,0,0,0,.025,.025,.43,mat(0xe4e1d9),12);
+cyl(heldThermo,0,-.19,0,.05,.05,.1,mat(0xe4e1d9),12);
+cube(heldThermo,0,.03,.027,.018,.26,.018,mat(0xc9433e));
+heldThermo.position.set(.44,-.37,-.65);heldThermo.rotation.z=-.28;heldThermo.visible=false;viewModel.add(heldThermo);
+const legL=new THREE.Group(),legR=new THREE.Group();
+function makeLeg(parent,x){
+ const g=new THREE.Group();g.position.set(x,-.83,-.48);parent.add(g);
+ cyl(g,0,-.19,0,.105,.13,.62,mat(0x252936),12);
+ cube(g,0,-.53,-.12,.24,.13,.38,mat(0x292a31));
+ return g;
+}
+makeLeg(legL,-.19);makeLeg(legR,.19);viewModel.add(legL);viewModel.add(legR);
+function updateLegVisibility(){const down=pitch<-.24;legL.visible=down;legR.visible=down}
+
+/* GAME STATE AND VOICE */
+let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0;
 let voiceOn=true,ruVoices=[];
-function loadVoices(){ruVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'))}
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function say(t){$('dialog').textContent=t;if(!voiceOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();const clean=t.replace(/[«»"]/g,'').replace(/ТУК-ТУК!/g,'Тук-тук!');const u=new SpeechSynthesisUtterance(clean);u.lang='ru-RU';u.rate=.94;u.pitch=/Мужик:/.test(t)?0.82:1.03;if(ruVoices.length)u.voice=ruVoices[0];speechSynthesis.speak(u)}
+function loadVoices(){if('speechSynthesis'in window)ruVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'))}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(t){
+ $('dialog').textContent=t;
+ if(!voiceOn||!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();
+ const clean=t.replace(/[«»"]/g,'').replace(/ТУК-ТУК!/g,'Тук-тук!');
+ const u=new SpeechSynthesisUtterance(clean);u.lang='ru-RU';u.rate=.94;u.pitch=/Мужик:/.test(t)?0.82:1.03;
+ if(ruVoices.length)u.voice=ruVoices[0];speechSynthesis.speak(u);
+}
 function hint(t){$('hint').textContent=t}
-$('voiceToggle').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();$('voiceToggle').textContent=voiceOn?'🔊 Озвучка: ВКЛ':'🔇 Озвучка: ВЫКЛ';if(voiceOn)say('Серёга: «Озвучка включена!»')};
-function renderHUD(){$('cash').textContent=cash;$('temp').textContent=temp;$('timer').textContent=seconds;$('heat').textContent=heat?'🔥 Выключить батарею':'♨️ Включить батарею'}
-$('begin').onclick=()=>{$('start').style.display='none';hint('Озвучка включена. Свайпай по экрану, чтобы осматриваться.');};
-$('tea').onclick=()=>{teaCount++;say(teaCount%2?'Серёга: «Чайку бы с сахарком…»':'Серёга: «О, хорошо пошёл чаёк!»');hint('Ты выпил чаю.');cup.rotation.z=.12;setTimeout(()=>cup.rotation.z=0,300)};
-$('money').onclick=()=>{if(!guest){say('Серёга: «Мужик ещё не пришёл. Подожди немного.»');return}cash+=1000;guest=false;visitor.visible=false;doorTarget=0;say('Серёга: «Тыщу дай!» Мужик: «Ладно, держи…» Серёга забрал 1000 рублей.');hint('Получено 1000 ₽.');renderHUD()};
-$('heat').onclick=()=>{heat=!heat;if(heat){temp=Math.min(70,temp+12);say('Серёга: «Во, теперь нормально, тепло пошло!»')}else{say('Серёга: «А БОБАНЫЙ В РОТ, ГУБЕРНАТОР ОБОРОТ! Ты чего батарею выключил?!»')}renderHUD()};
-$('thermo').onclick=()=>{say('Градусник показывает '+temp+' °C. '+(temp<30?'Серёга кутается и ворчит.':'Серёга пока не жалуется.'));hint('Проверка температуры батареи');};
-document.querySelectorAll('[data-m]').forEach(b=>{const k=b.dataset.m;b.addEventListener('pointerdown',e=>{e.preventDefault();mobile[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>mobile[k]=false))});
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&innerWidth>800){renderer.domElement.requestPointerLock?.()}else if(e.clientX>innerWidth*.32 && e.clientY<innerHeight-115){drag={x:e.clientX,y:e.clientY}}});
-addEventListener('pointermove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.7,Math.min(.7,pitch-e.movementY*.002))}else if(drag){yaw-=(e.clientX-drag.x)*.012;pitch=Math.max(-.7,Math.min(.7,pitch-(e.clientY-drag.y)*.009));drag={x:e.clientX,y:e.clientY}}});
-addEventListener('pointerup',()=>drag=null);addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function visitorArrives(){if(guest)return;guest=true;guestPaid=false;visitor.visible=true;doorTarget=-1.15;say('ТУК-ТУК! Мужик открывает дверь: «Здорово! Как дела?» Серёга: «Тыщу дай!»');hint('Мужик пришёл! Нажми «Потребовать тысячу».')}
-let last=performance.now(),acc=0,heatAcc=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;acc+=dt;heatAcc+=dt;if(acc>=1){acc-=1;seconds--;if(seconds<=0){seconds=60;visitorArrives()}renderHUD()}if(heatAcc>=15){heatAcc=0;temp=Math.max(5,Math.min(70,temp+(heat?1:-2)));if(temp<25)say('Серёга: «ХОЛОДНО! Включи батарею!»');renderHUD()}
-door.rotation.y+=(doorTarget-door.rotation.y)*Math.min(1,dt*3);knob.position.x=3.12+Math.sin(door.rotation.y)*.4;
-let f=(keys.w||keys.arrowup||mobile.f?1:0)-(keys.s||keys.arrowdown||mobile.b?1:0),s=(keys.d||keys.arrowright||mobile.r?1:0)-(keys.a||keys.arrowleft||mobile.l?1:0);const speed=1.5*dt;camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;camera.position.x=Math.max(-1.25,Math.min(1.25,camera.position.x));camera.position.z=Math.max(.15,Math.min(2.2,camera.position.z));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-renderer.render(scene,camera)}
-requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function renderHUD(){
+ $('cash').textContent=cash;$('temp').textContent=temp;$('timer').textContent=seconds;
+ $('heatBtn').textContent=heat?'🔥 Выключить батарею':'♨️ Включить батарею';
+ $('thermoBtn').textContent=thermoHeld?'🌡️ Измерить батарею':'🧪 Взять градусник';
+ $('doorBtn').textContent=isOutside?'🏠 Вернуться домой':'🚪 Выйти во двор';
+}
+$('voiceToggle').onclick=()=>{
+ voiceOn=!voiceOn;if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();
+ $('voiceToggle').textContent=voiceOn?'🔊 Озвучка: ВКЛ':'🔇 Озвучка: ВЫКЛ';
+ if(voiceOn)say('Серёга: «Озвучка включена!»');
+};
+$('begin').onclick=()=>{
+ $('start').style.display='none';
+ hint('Слева движение, справа обзор. Подойди к столу за градусником.');
+ say('Серёга: «Ну, началось. Сначала чайку попьём.»');
+};
+$('teaBtn').onclick=()=>{
+ teaCount++;say(teaCount%2?'Серёга: «Чайку бы с сахарком…»':'Серёга: «О, хорошо пошёл чаёк!»');
+ hint('Ты попил чаю.');cup.rotation.z=.12;setTimeout(()=>cup.rotation.z=0,320);
+};
+$('moneyBtn').onclick=()=>{
+ if(!guest){say('Серёга: «Мужик ещё не пришёл. Подожди немного.»');return}
+ cash+=1000;guest=false;visitor.visible=false;doorTarget=0;
+ say('Серёга: «Тыщу дай!» Мужик: «Ладно, держи…» Получено 1000 рублей.');
+ hint('Получено 1000 ₽.');renderHUD();
+};
+$('heatBtn').onclick=()=>{
+ heat=!heat;
+ if(heat){temp=Math.min(70,temp+12);say('Серёга: «Во, теперь нормально, тепло пошло!»')}
+ else say('Серёга: «А БОБАНЫЙ В РОТ, ГУБЕРНАТОР ОБОРОТ! Ты чего батарею выключил?!»');
+ renderHUD();
+};
+const thermoPos=new THREE.Vector3(1.03,1.13,-.62);
+const radPos=new THREE.Vector3(-3.1,.65,-4.55);
+$('thermoBtn').onclick=()=>{
+ if(!thermoHeld){
+  const d=Math.hypot(camera.position.x-thermoPos.x,camera.position.z-thermoPos.z);
+  if(isOutside||d>1.65){say('Серёга: «Градусник на столе. Сначала подойди и возьми его.»');return}
+  thermoHeld=true;thermometerItem.visible=false;heldThermo.visible=true;
+  hint('Градусник в руке. Теперь подойди вплотную к батарее.');say('Серёга: «Так, градусник взял. Пойду проверю батарею.»');renderHUD();return;
+ }
+ const d=Math.hypot(camera.position.x-radPos.x,camera.position.z-radPos.z);
+ if(isOutside||d>1.55){say('Серёга: «Чтобы померить, надо подойти к самой батарее!»');hint('Иди к батарее у левой стены.');return}
+ say('Градусник показывает '+temp+' градусов на батарее. '+(temp<30?'Серёга: «Да она ледяная! Включить немедленно!»':'Серёга: «Нормально греет. Пока можно не трогать.»'));
+ hint('Температура проверена у батареи.');thermoHeld=false;heldThermo.visible=false;thermometerItem.visible=true;renderHUD();
+};
+function enterOutside(){
+ isOutside=true;inside.visible=false;village.visible=true;
+ camera.position.set(0,1.62,0.25);yaw=0;pitch=0;doorTarget=-1.15;
+ $('mapWrap').style.display='block';hint('Ты во дворе. Осмотрись: вокруг деревня, а забор отмечает твой участок.');
+ say('Серёга: «Вышел во двор. Вон соседские дома, а это мой участок.»');
+}
+function enterInside(){
+ isOutside=false;village.visible=false;inside.visible=true;
+ camera.position.set(0,1.55,1.2);yaw=0;pitch=0;doorTarget=0;
+ $('mapWrap').style.display='none';hint('Ты снова дома. Чай на столе, батарея у стены.');
+ say('Серёга: «Ну вот, дома. Где мой чай?»');
+}
+$('doorBtn').onclick=()=>{
+ if(!isOutside){
+  const d=Math.hypot(camera.position.x-3.6,camera.position.z-(-4.15));
+  if(d>1.85){say('Серёга: «Дверь вон там, подойди к ней.»');return}
+  enterOutside();
+ }else{
+  const d=Math.hypot(camera.position.x,camera.position.z-(-3.25));
+  if(d>2.1){say('Серёга: «Дом там, через двор. Подойди к двери.»');return}
+  enterInside();
+ }
+ renderHUD();
+};
+
+/* MOBILE MULTI-TOUCH: LEFT MOVEMENT + RIGHT LOOK AT THE SAME TIME */
+const keys={};let mobile={f:false,b:false,l:false,r:false};
+document.querySelectorAll('[data-m]').forEach(b=>{
+ const k=b.dataset.m;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();mobile[k]=true;b.setPointerCapture?.(e.pointerId)});
+ ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>mobile[k]=false));
+});
+let lookPointer=null,lookX=0,lookY=0;
+const lookZone=$('lookZone');
+lookZone.addEventListener('pointerdown',e=>{e.preventDefault();lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;lookZone.setPointerCapture(e.pointerId)});
+lookZone.addEventListener('pointermove',e=>{
+ if(e.pointerId!==lookPointer)return;e.preventDefault();
+ const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;
+ yaw-=dx*.0105;pitch=Math.max(-1.05,Math.min(.75,pitch-dy*.0085));updateLegVisibility();
+});
+function endLook(e){if(e.pointerId===lookPointer)lookPointer=null}
+lookZone.addEventListener('pointerup',endLook);lookZone.addEventListener('pointercancel',endLook);
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&innerWidth>=800)renderer.domElement.requestPointerLock?.();
+});
+addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0028;pitch=Math.max(-1.05,Math.min(.75,pitch-e.movementY*.0025));updateLegVisibility()}
+});
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+/* GUEST ARRIVES EVERY 60 SECONDS */
+function visitorArrives(){
+ if(guest||isOutside)return;
+ guest=true;visitor.visible=true;doorTarget=-1.15;
+ say('Тук-тук! Мужик открывает дверь: «Здорово! Как дела?» Серёга: «Тыщу дай!»');
+ hint('Пришёл мужик! Потребуй у него тысячу.');renderHUD();
+}
+
+/* MINI-MAP DRAWING */
+const mapCanvas=$('map'),ctx=mapCanvas.getContext('2d');
+function drawMap(){
+ if(!isOutside)return;
+ const w=mapCanvas.width,h=mapCanvas.height;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#62724b';ctx.fillRect(0,0,w,h);
+ const scale=4.5,ox=w/2,oy=h/2;
+ const pt=(x,z)=>[ox+x*scale,oy+z*scale];
+ ctx.fillStyle='#8a7657';let a=pt(-2,17),b=pt(2,30);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ ctx.strokeStyle='#c1a875';ctx.lineWidth=5;ctx.strokeRect(ox-7.5*scale,oy-11*scale,15*scale,21*scale);
+ ctx.fillStyle='#b8a078';let home=pt(-3,-8);ctx.fillRect(home[0],home[1],6*scale,4*scale);
+ ctx.fillStyle='#ddd0a9';
+ for(const p of [[-14,-9],[14,-13],[-15,9],[15,12],[0,-16]]){const q=pt(p[0]-2,p[1]-1.5);ctx.fillRect(q[0],q[1],4*scale,3*scale)}
+ const me=pt(camera.position.x,camera.position.z);ctx.fillStyle='#f3d34e';ctx.beginPath();ctx.arc(me[0],me[1],7,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(me[0],me[1]);ctx.lineTo(me[0]-Math.sin(yaw)*12,me[1]-Math.cos(yaw)*12);ctx.stroke();
+}
+
+/* MAIN LOOP */
+let last=performance.now(),guestAcc=0,heatAcc=0,walkPhase=0;
+const baseEye=1.55;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ guestAcc+=dt;heatAcc+=dt;
+ if(guestAcc>=1){guestAcc-=1;seconds--;if(seconds<=0){seconds=60;visitorArrives()}$('timer').textContent=seconds}
+ if(heatAcc>=15){
+  heatAcc=0;temp=Math.max(5,Math.min(70,temp+(heat?1:-2)));
+  if(temp<25&&!isOutside)say('Серёга: «ХОЛОДНО! Включи батарею!»');
+  renderHUD();
+ }
+ const f=(keys.w||keys.arrowup||mobile.f?1:0)-(keys.s||keys.arrowdown||mobile.b?1:0);
+ const s=(keys.d||keys.arrowright||mobile.r?1:0)-(keys.a||keys.arrowleft||mobile.l?1:0);
+ const moving=!!(f||s);let dx=0,dz=0;
+ if(moving){
+  const n=Math.hypot(f,s)||1;
+  dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/n;
+  dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)/n;
+  const speed=isOutside?3.4:2.45;
+  camera.position.x+=dx*speed*dt;camera.position.z+=dz*speed*dt;
+  walkPhase+=dt*10;
+ }
+ if(isOutside){
+  camera.position.x=Math.max(-24,Math.min(24,camera.position.x));
+  camera.position.z=Math.max(-23,Math.min(26,camera.position.z));
+ }else{
+  camera.position.x=Math.max(-4.35,Math.min(4.35,camera.position.x));
+  camera.position.z=Math.max(-4.35,Math.min(4.35,camera.position.z));
+ }
+ camera.position.y=(isOutside?1.62:baseEye)+(moving?Math.abs(Math.sin(walkPhase))*.025:0);
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ const swing=moving?Math.sin(walkPhase)*.34:Math.sin(now*.0014)*.025;
+ armL.rotation.x=swing;armR.rotation.x=-swing;
+ legL.rotation.x=-swing*.85;legR.rotation.x=swing*.85;
+ heldThermo.rotation.x=-swing*.18;
+ updateLegVisibility();
+ const nearInsideDoor=!isOutside&&Math.hypot(camera.position.x-3.6,camera.position.z+4.15)<1.85;
+ const nearOutsideDoor=isOutside&&Math.hypot(camera.position.x,camera.position.z+3.25)<2.1;
+ $('doorBtn').disabled=!(nearInsideDoor||nearOutsideDoor);
+ if(nearInsideDoor||nearOutsideDoor)hint(isOutside?'Ты у входа. Нажми «Вернуться домой».':'Ты возле входной двери. Можно выйти во двор.');
+ if(isOutside)drawMap();
+ renderer.render(scene,camera);
+}
+renderHUD();requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
