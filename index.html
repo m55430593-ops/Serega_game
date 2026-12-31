@@ -242,6 +242,8 @@ makeLeg(legL,-.19);makeLeg(legR,.19);viewModel.add(legL);viewModel.add(legR);
 function updateLegVisibility(){const down=pitch<-.24;legL.visible=down;legR.visible=down}
 
 /* GAME STATE AND VOICE */
+// Initial camera orientation: looking slightly down at the kitchen table.
+let yaw=0,pitch=-.20;
 let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0;
 let voiceOn=true,ruVoices=[];
 function loadVoices(){if('speechSynthesis'in window)ruVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'))}
