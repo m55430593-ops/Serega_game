@@ -399,11 +399,11 @@ function animate(now){
   if(temp<25&&!isOutside)say('Серёга: «ХОЛОДНО! Включи батарею!»');
   renderHUD();
  }
- const f=(keys.w||keys.arrowup||mobile.f?1:0)-(keys.s||keys.arrowdown||mobile.b?1:0);
- const s=(keys.d||keys.arrowright||mobile.r?1:0)-(keys.a||keys.arrowleft||mobile.l?1:0);
- const moving=Math.abs(f)+Math.abs(s)>.08;let dx=0,dz=0;
+ const f=((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0)+mobile.f;
+ const s=((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0)+mobile.s;
+ const moving=Math.hypot(f,s)>.08;let dx=0,dz=0;
  if(moving){
-  const n=Math.hypot(f,s)||1;
+  const n=Math.max(1,Math.hypot(f,s));
   dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/n;
   dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)/n;
   const speed=isOutside?3.4:2.45;
