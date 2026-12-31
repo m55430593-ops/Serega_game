@@ -239,7 +239,7 @@ limb(visitor,[.19,.39,.015],[.19,.12,.08],.105,visitorPants);
 capsule(visitor,-.19,.09,.16,.105,.13,visitorShoe);
 capsule(visitor,.19,.09,.16,.105,.13,visitorShoe);
 visitor.position.set(0,0,4.0);visitor.rotation.y=Math.PI;
-visitor.rotation.y=0;
+visitor.rotation.y=Math.PI;
 visitor.visible=false;
 inside.add(visitor);
 
@@ -323,7 +323,7 @@ function updateLegVisibility(){const down=pitch<-.24;legL.visible=down;legR.visi
 /* GAME STATE AND VOICE */
 // Initial camera orientation: looking slightly down at the kitchen table.
 let yaw=0,pitch=-.20;
-let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0,isSitting=true;
+let cash=0,temp=65,heat=true,guest=false,seconds=60,teaCount=0,isOutside=false,thermoHeld=false,doorTarget=0,isSitting=true,gameStarted=false;
 let voiceOn=true,ruVoices=[];
 function loadVoices(){if('speechSynthesis'in window)ruVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'))}
 if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
@@ -348,13 +348,13 @@ $('voiceToggle').onclick=()=>{
  if(voiceOn)say('Серёга: «Озвучка включена!»');
 };
 $('begin').onclick=()=>{
- $('start').style.display='none';
+ $('start').style.display='none';gameStarted=true;lastActionSignature='';
  hint('Ты сидишь на кухне. Чай и градусник уже лежат перед тобой на столе.');
  say('Серёга: «Ну, началось. Сначала чайку попьём.»');
 };
 function standUp(){
  if(!isSitting)return;
- isSitting=false;camera.position.set(0,1.62,2.72);
+ isSitting=false;camera.position.set(0,1.62,1.0);
  say('Серёга: «Так, встал. Что тут у нас на кухне?»');
  hint('Ты встал со стула.');
 }
@@ -545,6 +545,8 @@ function outsideBlocked(x,z){
 let lastActionSignature="";
 function actionDistance(x,z){return Math.hypot(camera.position.x-x,camera.position.z-z)}
 function updateContextActions(){
+ const panel=$('interactionPanel');
+ if(!gameStarted){panel.style.display='none';return}
  const actions=[];
  const chairDistance=actionDistance(0,1.82);
  const teaDistance=actionDistance(.42,-.18);
@@ -568,7 +570,6 @@ function updateContextActions(){
  const maxActions=3;
  const selected=actions.slice(0,maxActions);
  const signature=selected.map(a=>a.label).join('|');
- const panel=$('interactionPanel');
  if(signature===lastActionSignature)return;
  lastActionSignature=signature;
  panel.replaceChildren();
