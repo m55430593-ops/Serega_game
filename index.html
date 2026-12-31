@@ -17,7 +17,7 @@ canvas{touch-action:none}
 <div id="start"><div><h1>🏚️ СЕРЁГА 3D</h1><p>Ты — Серёга. Вид от первого лица: ты сидишь за столом в своём старом одноэтажном доме. Жми кнопки, чтобы пить чай, требовать тысячу и следить за батареей.</p><p>Ты играешь за Серёгу от первого лица. На телефоне свайпай по правой части экрана, чтобы осматриваться; слева — движение. Кнопки действий справа внизу.</p><button id="begin">ВОЙТИ В ДОМ</button></div></div>
 <div id="hud"><div id="top"><span>💵 <b id="cash">0</b> ₽</span><span>🌡️ Батарея: <b id="temp">65</b>°C</span><span>🚪 До мужика: <b id="timer">60</b> сек.</span></div><div id="hint">Ты — Серёга. Перед тобой стол, чай и входная дверь.</div><div id="dialog">Серёга: «Ну что стоишь? Чай будешь?»</div></div><div id="cross"></div>
 <div id="move"><button data-m="f">▲</button><button data-m="l">◀</button><button data-m="b">▼</button><button data-m="r">▶</button></div>
-<div id="controls"><button id="tea">☕ Попить чаю</button><button id="money">💸 Потребовать тысячу</button><button id="heat">🔥 Выключить батарею</button><button id="thermo">🌡️ Проверить градусником</button></div>
+<div id="controls"><button id="tea">☕ Попить чаю</button><button id="money">💸 Потребовать тысячу</button><button id="heat">🔥 Выключить батарею</button><button id="thermo">🌡️ Проверить градусником</button><button id="voiceToggle">🔊 Озвучка: ВКЛ</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
@@ -44,9 +44,14 @@ function makeSerega(){const g=new THREE.Group();const torso=new THREE.Mesh(new T
 const visitor=new THREE.Group();const vbody=new THREE.Mesh(new THREE.BoxGeometry(.65,1,.38),mat(0x6a5545));vbody.position.y=1;visitor.add(vbody);const vhead=new THREE.Mesh(new THREE.SphereGeometry(.25,20,16),skin);vhead.position.y=1.68;visitor.add(vhead);visitor.position.set(3.55,0,-3.7);visitor.visible=false;scene.add(visitor);
 let cash=0,temp=65,heat=true,guest=false,guestPaid=false,seconds=60,teaCount=0,doorAngle=0,doorTarget=0;
 const keys={};let mobile={f:false,b:false,l:false,r:false},yaw=0,pitch=0,drag=null;const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-function say(t){$('dialog').textContent=t}function hint(t){$('hint').textContent=t}
+let voiceOn=true,ruVoices=[];
+function loadVoices(){ruVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('ru'))}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(t){$('dialog').textContent=t;if(!voiceOn||!('speechSynthesis' in window))return;speechSynthesis.cancel();const clean=t.replace(/[«»"]/g,'').replace(/ТУК-ТУК!/g,'Тук-тук!');const u=new SpeechSynthesisUtterance(clean);u.lang='ru-RU';u.rate=.94;u.pitch=/Мужик:/.test(t)?0.82:1.03;if(ruVoices.length)u.voice=ruVoices[0];speechSynthesis.speak(u)}
+function hint(t){$('hint').textContent=t}
+$('voiceToggle').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();$('voiceToggle').textContent=voiceOn?'🔊 Озвучка: ВКЛ':'🔇 Озвучка: ВЫКЛ';if(voiceOn)say('Серёга: «Озвучка включена!»')};
 function renderHUD(){$('cash').textContent=cash;$('temp').textContent=temp;$('timer').textContent=seconds;$('heat').textContent=heat?'🔥 Выключить батарею':'♨️ Включить батарею'}
-$('begin').onclick=()=>{$('start').style.display='none';hint('WASD или кнопки — ходить. Свайп — смотреть по сторонам.');};
+$('begin').onclick=()=>{$('start').style.display='none';hint('Озвучка включена. Свайпай по экрану, чтобы осматриваться.');};
 $('tea').onclick=()=>{teaCount++;say(teaCount%2?'Серёга: «Чайку бы с сахарком…»':'Серёга: «О, хорошо пошёл чаёк!»');hint('Ты выпил чаю.');cup.rotation.z=.12;setTimeout(()=>cup.rotation.z=0,300)};
 $('money').onclick=()=>{if(!guest){say('Серёга: «Мужик ещё не пришёл. Подожди немного.»');return}cash+=1000;guest=false;visitor.visible=false;doorTarget=0;say('Серёга: «Тыщу дай!» Мужик: «Ладно, держи…» Серёга забрал 1000 рублей.');hint('Получено 1000 ₽.');renderHUD()};
 $('heat').onclick=()=>{heat=!heat;if(heat){temp=Math.min(70,temp+12);say('Серёга: «Во, теперь нормально, тепло пошло!»')}else{say('Серёга: «А БОБАНЫЙ В РОТ, ГУБЕРНАТОР ОБОРОТ! Ты чего батарею выключил?!»')}renderHUD()};
