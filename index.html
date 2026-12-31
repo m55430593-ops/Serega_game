@@ -43,12 +43,33 @@ h1{color:#e5bd72;margin-top:0}
  #move,#lookZone{display:none}
  #dialog{bottom:82px}
 }
+
+/* Rebuilt phone controls: independent left joystick, right camera zone, spaced action buttons */
+#hud{z-index:11}
+#controls{position:fixed;left:8px;right:8px;bottom:8px;width:auto;transform:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;z-index:15;padding:0}
+#controls button{min-width:0;min-height:44px;padding:8px 4px;font-size:11px;line-height:1.15;white-space:normal}
+#movePad{position:fixed;left:13px;bottom:126px;width:116px;height:116px;border-radius:50%;background:#15131dcc;border:2px solid #c1a477aa;z-index:15;touch-action:none;display:grid;place-items:center}
+#movePad>span{position:absolute;bottom:-19px;font-size:9px;letter-spacing:1px;color:#f5e6c6;text-shadow:0 1px 3px #000}
+#stickBase{width:88px;height:88px;border-radius:50%;border:1px solid #d6bd8b88;background:#ffffff13;display:grid;place-items:center}
+#stick{width:42px;height:42px;border-radius:50%;background:#d2b37b;border:2px solid #fff9;box-shadow:0 3px 12px #0009;transform:translate(0,0)}
+#lookZone{display:block;position:fixed;right:0;top:82px;bottom:126px;width:52vw;z-index:5;touch-action:none;background:linear-gradient(90deg,transparent,#ffffff03);border-left:1px dashed #ffffff13}
+#lookZone span{position:absolute;right:7px;top:8px;color:#fff8;background:#1118;padding:5px 7px;border-radius:7px;font-size:9px;pointer-events:none}
+#dialog{bottom:122px;z-index:12;font-size:14px}
+#hint{top:72px;z-index:12}
+#mapWrap{z-index:12}
+#cross{z-index:10}
+@media(min-width:800px){
+ #controls{left:50%;right:auto;transform:translateX(-50%);width:auto;display:flex;bottom:12px}
+ #controls button{font-size:13px;padding:12px;min-width:125px}
+ #movePad,#lookZone{display:none}
+ #dialog{bottom:82px}
+}
 </style>
 </head>
 <body>
 <div id="start"><div>
 <h1>🏚️ СЕРЁГА 3D</h1>
-<p>Ты играешь за Серёгу от первого лица. Ходи по дому, бери градусник со стола, подходи к батарее и выходи во двор, чтобы посмотреть на деревню.</p>
+<p>Ты — Серёга. На телефоне удерживай джойстик слева для движения и одновременно веди пальцем по правой части экрана для поворота камеры. На компьютере используй WASD и мышь.</p>
 <p><b>Телефон:</b> слева кнопки движения, справа веди пальцем по экрану, чтобы вращать камеру. Можно делать это одновременно.</p>
 <p><b>Компьютер:</b> WASD — движение, мышь — обзор.</p>
 <button id="begin">ВОЙТИ В ДОМ</button>
@@ -61,7 +82,7 @@ h1{color:#e5bd72;margin-top:0}
 <div id="mapWrap"><span>КАРТА ДЕРЕВНИ</span><canvas id="map" width="232" height="232"></canvas></div>
 <div id="lookZone"><span>ВОДИ ПАЛЬЦЕМ — ОБЗОР</span></div>
 <div id="cross"></div>
-<div id="move"><button data-m="f">▲</button><button data-m="l">◀</button><button data-m="b">▼</button><button data-m="r">▶</button></div>
+<div id="movePad"><div id="stickBase"><div id="stick"></div></div><span>ДВИЖЕНИЕ</span></div>
 <div id="controls">
  <button id="teaBtn">☕ Попить чаю</button>
  <button id="moneyBtn">💸 Потребовать тысячу</button>
@@ -85,7 +106,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+renderer.domElement.style.position='fixed';renderer.domElement.style.left='0';renderer.domElement.style.top='0';renderer.domElement.style.zIndex='0';document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5e0c8,0x554638,2));
 const lamp=new THREE.PointLight(0xffd99a,50,18);
 lamp.position.set(0,3.5,0);lamp.castShadow=true;scene.add(lamp);
@@ -137,7 +158,7 @@ visitor.position.set(3.55,0,-3.7);visitor.visible=false;inside.add(visitor);
 /* OUTDOOR VILLAGE: GROUND, HOME, FENCE, GATE, NEIGHBOURS */
 const grass=mat(0x62724b),dirt=mat(0x8a7657),fenceMat=mat(0x775638),roof=mat(0x69432e),houseWall=mat(0xb6a078),windowMat=mat(0x7b9aa6);
 cube(village,0,-.18,0,60,.25,60,grass);
-cube(village,0,-.035,17,4,.035,30,dirt);
+cube(village,0,-.035,-20,4,.035,28,dirt);
 function fencePost(x,z){cube(village,x,.65,z,.14,1.3,.14,fenceMat)}
 function fenceX(x1,x2,z){
  for(let x=x1;x<=x2+.1;x+=1.5)fencePost(x,z);
@@ -150,10 +171,10 @@ function fenceZ(x,z1,z2){
  cube(village,x,.48,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
  cube(village,x,.94,(z1+z2)/2,.09,.09,z2-z1,fenceMat);
 }
-fenceZ(-7.5,-11,10);fenceZ(7.5,-11,10);fenceX(-7.5,7.5,-11);
-fenceX(-7.5,-1.25,10);fenceX(1.25,7.5,10);
-for(const x of [-1.25,1.25])fencePost(x,10);
-cube(village,0,.9,10,2.5,.12,.13,fenceMat);
+fenceZ(-7.5,-11,10);fenceZ(7.5,-11,10);fenceX(-7.5,7.5,10);
+fenceX(-7.5,-1.25,-11);fenceX(1.25,7.5,-11);
+for(const x of [-1.25,1.25])fencePost(x,-11);
+cube(village,0,.9,-11,2.5,.12,.13,fenceMat);
 function makeHouse(x,z,scale=1,wallColor=0xb6a078,roofColor=0x69432e){
  const g=new THREE.Group();village.add(g);
  const wm=mat(wallColor),rm=mat(roofColor);
@@ -163,7 +184,10 @@ function makeHouse(x,z,scale=1,wallColor=0xb6a078,roofColor=0x69432e){
  const r1=cube(g,x,2.95,z-1.2*scale,5.6*scale,.18,2.9*scale,rm);r1.rotation.x=.52;
  const r2=cube(g,x,2.95,z+1.2*scale,5.6*scale,.18,2.9*scale,rm);r2.rotation.x=-.52;
 }
-makeHouse(0,-16,1,0xb09a72,0x70432f);
+makeHouse(0,6.1,1,0xb09a72,0x70432f);
+cube(village,0,1.05,8.22,1.15,2.1,.14,darkwood);
+sphere(village,.42,1.05,8.12,.06,mat(0xd7b35e));
+cube(village,0,.18,7.55,2.1,.22,1.15,dirt);
 makeHouse(-14,-9,.9,0xc1ad82,0x5d4938);
 makeHouse(14,-13,1.05,0x9f9d83,0x813f31);
 makeHouse(-15,9,.85,0xb59b75,0x6b5038);
@@ -261,7 +285,7 @@ $('thermoBtn').onclick=()=>{
 };
 function enterOutside(){
  isOutside=true;inside.visible=false;village.visible=true;
- camera.position.set(0,1.62,0.25);yaw=0;pitch=0;doorTarget=-1.15;
+ camera.position.set(0,1.62,6.75);yaw=0;pitch=0;doorTarget=-1.15;
  $('mapWrap').style.display='block';hint('Ты во дворе. Осмотрись: вокруг деревня, а забор отмечает твой участок.');
  say('Серёга: «Вышел во двор. Вон соседские дома, а это мой участок.»');
 }
@@ -277,35 +301,62 @@ $('doorBtn').onclick=()=>{
   if(d>1.85){say('Серёга: «Дверь вон там, подойди к ней.»');return}
   enterOutside();
  }else{
-  const d=Math.hypot(camera.position.x,camera.position.z-(-3.25));
+  const d=Math.hypot(camera.position.x,camera.position.z-8.0);
   if(d>2.1){say('Серёга: «Дом там, через двор. Подойди к двери.»');return}
   enterInside();
  }
  renderHUD();
 };
 
-/* MOBILE MULTI-TOUCH: LEFT MOVEMENT + RIGHT LOOK AT THE SAME TIME */
-const keys={};let mobile={f:false,b:false,l:false,r:false};
-document.querySelectorAll('[data-m]').forEach(b=>{
- const k=b.dataset.m;
- b.addEventListener('pointerdown',e=>{e.preventDefault();mobile[k]=true;b.setPointerCapture?.(e.pointerId)});
- ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>mobile[k]=false));
+/* MOBILE MULTI-TOUCH: ANALOG MOVEMENT PAD + INDEPENDENT CAMERA LOOK */
+const keys={};
+let mobile={f:0,s:0};
+const movePad=$('movePad'),stick=$('stick');
+let movePointer=null;
+function setStick(e){
+ const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ const max=43,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ stick.style.transform='translate('+dx+'px,'+dy+'px)';
+ mobile.s=dx/max;mobile.f=-dy/max;
+}
+function resetStick(){
+ movePointer=null;mobile.f=0;mobile.s=0;stick.style.transform='translate(0,0)';
+}
+movePad.addEventListener('pointerdown',e=>{
+ e.preventDefault();movePointer=e.pointerId;movePad.setPointerCapture(e.pointerId);setStick(e);
 });
+movePad.addEventListener('pointermove',e=>{if(e.pointerId===movePointer){e.preventDefault();setStick(e)}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])movePad.addEventListener(ev,e=>{if(e.pointerId===movePointer)resetStick()});
+
 let lookPointer=null,lookX=0,lookY=0;
 const lookZone=$('lookZone');
-lookZone.addEventListener('pointerdown',e=>{e.preventDefault();lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;lookZone.setPointerCapture(e.pointerId)});
+lookZone.addEventListener('pointerdown',e=>{
+ e.preventDefault();lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;
+ lookZone.setPointerCapture(e.pointerId);
+});
 lookZone.addEventListener('pointermove',e=>{
- if(e.pointerId!==lookPointer)return;e.preventDefault();
- const dx=e.clientX-lookX,dy=e.clientY-lookY;lookX=e.clientX;lookY=e.clientY;
- yaw-=dx*.0105;pitch=Math.max(-1.05,Math.min(.75,pitch-dy*.0085));updateLegVisibility();
+ if(e.pointerId!==lookPointer)return;
+ e.preventDefault();
+ const dx=e.clientX-lookX,dy=e.clientY-lookY;
+ lookX=e.clientX;lookY=e.clientY;
+ yaw-=dx*.014;
+ pitch=Math.max(-1.12,Math.min(.78,pitch-dy*.011));
+ updateLegVisibility();
 });
 function endLook(e){if(e.pointerId===lookPointer)lookPointer=null}
-lookZone.addEventListener('pointerup',endLook);lookZone.addEventListener('pointercancel',endLook);
+lookZone.addEventListener('pointerup',endLook);
+lookZone.addEventListener('pointercancel',endLook);
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&innerWidth>=800)renderer.domElement.requestPointerLock?.();
 });
 addEventListener('mousemove',e=>{
- if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0028;pitch=Math.max(-1.05,Math.min(.75,pitch-e.movementY*.0025));updateLegVisibility()}
+ if(document.pointerLockElement===renderer.domElement){
+  yaw-=e.movementX*.0032;
+  pitch=Math.max(-1.12,Math.min(.78,pitch-e.movementY*.003));
+  updateLegVisibility();
+ }
 });
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -326,9 +377,9 @@ function drawMap(){
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#62724b';ctx.fillRect(0,0,w,h);
  const scale=4.5,ox=w/2,oy=h/2;
  const pt=(x,z)=>[ox+x*scale,oy+z*scale];
- ctx.fillStyle='#8a7657';let a=pt(-2,17),b=pt(2,30);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ ctx.fillStyle='#8a7657';let a=pt(-2,-34),b=pt(2,-6);ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
  ctx.strokeStyle='#c1a875';ctx.lineWidth=5;ctx.strokeRect(ox-7.5*scale,oy-11*scale,15*scale,21*scale);
- ctx.fillStyle='#b8a078';let home=pt(-3,-8);ctx.fillRect(home[0],home[1],6*scale,4*scale);
+ ctx.fillStyle='#b8a078';let home=pt(-3,4.1);ctx.fillRect(home[0],home[1],6*scale,4*scale);
  ctx.fillStyle='#ddd0a9';
  for(const p of [[-14,-9],[14,-13],[-15,9],[15,12],[0,-16]]){const q=pt(p[0]-2,p[1]-1.5);ctx.fillRect(q[0],q[1],4*scale,3*scale)}
  const me=pt(camera.position.x,camera.position.z);ctx.fillStyle='#f3d34e';ctx.beginPath();ctx.arc(me[0],me[1],7,0,Math.PI*2);ctx.fill();
@@ -350,7 +401,7 @@ function animate(now){
  }
  const f=(keys.w||keys.arrowup||mobile.f?1:0)-(keys.s||keys.arrowdown||mobile.b?1:0);
  const s=(keys.d||keys.arrowright||mobile.r?1:0)-(keys.a||keys.arrowleft||mobile.l?1:0);
- const moving=!!(f||s);let dx=0,dz=0;
+ const moving=Math.abs(f)+Math.abs(s)>.08;let dx=0,dz=0;
  if(moving){
   const n=Math.hypot(f,s)||1;
   dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/n;
