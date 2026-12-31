@@ -76,7 +76,7 @@ h1{color:#e5bd72;margin-top:0}
 </div></div>
 <div id="hud">
  <div id="top"><span>💵 <b id="cash">0</b> ₽</span><span>🌡️ Батарея: <b id="temp">65</b>°C</span><span>🚪 Мужик через: <b id="timer">60</b> сек.</span></div>
- <div id="hint">Ты — Серёга. На столе чай и градусник.</div>
+ <div id="hint">Ты на кухне, сидишь на стуле за столом. Перед тобой чашка чая и термометр.</div>
  <div id="dialog">Серёга: «Ну что, чай пить будем?»</div>
 </div>
 <div id="mapWrap"><span>КАРТА ДЕРЕВНИ</span><canvas id="map" width="232" height="232"></canvas></div>
@@ -100,8 +100,9 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9b9a83);
 scene.fog=new THREE.Fog(0x9b9a83,18,55);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,120);
-camera.position.set(0,1.28,1.05);scene.add(camera);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+camera.position.set(0,1.34,1.35);scene.add(camera);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setClearColor(0x9b9a83,1);
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
@@ -125,6 +126,15 @@ cube(inside,0,1.5,-5,10,3,.2,wall);
 cube(inside,-5,1.5,0,.2,3,10,wall);
 cube(inside,5,1.5,0,.2,3,10,wall);
 cube(inside,0,1.5,5,10,3,.2,wall);
+/* KITCHEN DETAILS */
+cube(inside,3.8,2.25,-1.7,1.8,.72,.72,wood);
+cube(inside,3.8,1.75,-1.7,1.82,.08,.76,darkwood);
+cube(inside,3.9,.55,-2.6,.9,1.1,.9,mat(0x777777));
+cube(inside,3.9,1.13,-2.6,.95,.08,.95,metal);
+for(const x of [3.65,4.1])cyl(inside,x,1.2,-2.6,.13,.13,.035,darkwood,18);
+cube(inside,4.45,1.05,.5,.72,2.1,.72,mat(0xb8b8b2));
+cube(inside,4.45,1.05,.12,.73,.08,.73,metal);
+
 for(let i=-4.5;i<5;i+=.65)cube(inside,i,1.5,-4.88,.025,2.9,.02,mat(0x85855f));
 cube(inside,-3,2.1,-4.82,1.8,1.2,.08,mat(0x7395a4));
 cube(inside,-3,2.1,-4.73,.08,1.25,.08,darkwood);
@@ -134,27 +144,27 @@ const knob=sphere(inside,3.12,1.2,-4.7,.07,mat(0xd7b35e));
 const rad=cube(inside,-3.1,.65,-4.55,1.8,.65,.32,metal);
 for(let i=0;i<9;i++)cube(inside,-3.9+i*.2,.65,-4.35,.07,.56,.08,mat(0x777a78));
 /* SERёGA'S CHAIR: fixed behind the table, player starts seated */
-const chairSeat=cube(inside,0,.58,1.12,1.05,.16,.95,mat(0x51402f));
-const chairBack=cube(inside,0,1.13,1.62,1.05,1.05,.16,mat(0x604832));
+const chairSeat=cube(inside,0,.58,1.82,1.05,.16,.95,mat(0x51402f));
+const chairBack=cube(inside,0,1.13,2.32,1.05,1.05,.16,mat(0x604832));
 for(const x of [-.42,.42]){
- cube(inside,x,.29,.78,.09,.58,.09,wood);
- cube(inside,x,.29,1.46,.09,.58,.09,wood);
- cube(inside,x,.93,1.59,.09,.85,.09,wood);
+ cube(inside,x,.29,1.48,.09,.58,.09,wood);
+ cube(inside,x,.29,2.16,.09,.58,.09,wood);
+ cube(inside,x,.93,2.29,.09,.85,.09,wood);
 }
-const table=cube(inside,0,.95,-.5,2.6,.15,1.4,darkwood);
-for(const x of [-1,1])for(const z of [-.45,.45])cube(inside,x,.45,-.5+z,.12,.9,.12,wood);
+const table=cube(inside,0,.98,-.12,2.6,.15,1.4,darkwood);
+for(const x of [-1,1])for(const z of [-.45,.45])cube(inside,x,.46,-.12+z,.12,.92,.12,wood);
 const cup=new THREE.Group();
 const cupmesh=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,.25,20),mat(0xd8d2c3));cupmesh.position.y=.16;cup.add(cupmesh);
 const tea=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.012,20),mat(0x6b3519));tea.position.y=.29;cup.add(tea);
-cup.position.set(.55,1.04,-.5);inside.add(cup);
-const bowl=new THREE.Mesh(new THREE.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),mat(0xd9c6a0));bowl.position.set(-.55,1.05,-.5);inside.add(bowl);
+cup.position.set(.42,1.07,-.18);inside.add(cup);
+const bowl=new THREE.Mesh(new THREE.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),mat(0xd9c6a0));bowl.position.set(-.52,1.08,-.18);inside.add(bowl);
 
 /* PICK-UP THERMOMETER LYING ON THE TABLE */
 const thermometerItem=new THREE.Group();
 cyl(thermometerItem,0,0,0,.035,.035,.45,mat(0xe5e2d8),12).rotation.z=Math.PI/2;
 cyl(thermometerItem,-.19,0,0,.05,.05,.09,mat(0xe5e2d8),12).rotation.z=Math.PI/2;
 cube(thermometerItem,.07,.008,0,.16,.018,.014,mat(0xc94c42));
-thermometerItem.position.set(1.03,1.13,-.62);thermometerItem.rotation.z=.18;inside.add(thermometerItem);
+thermometerItem.position.set(.98,1.16,-.24);thermometerItem.rotation.z=.18;inside.add(thermometerItem);
 
 /* VISITOR MODEL */
 const visitor=new THREE.Group();
@@ -258,7 +268,7 @@ $('voiceToggle').onclick=()=>{
 };
 $('begin').onclick=()=>{
  $('start').style.display='none';
- hint('Слева движение, справа обзор. Подойди к столу за градусником.');
+ hint('Ты сидишь на кухне. Чай и градусник уже лежат перед тобой на столе.');
  say('Серёга: «Ну, началось. Сначала чайку попьём.»');
 };
 $('teaBtn').onclick=()=>{
@@ -277,12 +287,12 @@ $('heatBtn').onclick=()=>{
  else say('Серёга: «А БОБАНЫЙ В РОТ, ГУБЕРНАТОР ОБОРОТ! Ты чего батарею выключил?!»');
  renderHUD();
 };
-const thermoPos=new THREE.Vector3(1.03,1.13,-.62);
+const thermoPos=new THREE.Vector3(.98,1.16,-.24);
 const radPos=new THREE.Vector3(-3.1,.65,-4.55);
 $('thermoBtn').onclick=()=>{
  if(!thermoHeld){
   const d=Math.hypot(camera.position.x-thermoPos.x,camera.position.z-thermoPos.z);
-  if(isOutside||d>1.65){say('Серёга: «Градусник на столе. Сначала подойди и возьми его.»');return}
+  if(isOutside||d>2.25){say('Серёга: «Градусник на столе. Сначала подойди и возьми его.»');return}
   thermoHeld=true;thermometerItem.visible=false;heldThermo.visible=true;
   hint('Градусник в руке. Теперь подойди вплотную к батарее.');say('Серёга: «Так, градусник взял. Пойду проверю батарею.»');renderHUD();return;
  }
@@ -299,7 +309,7 @@ function enterOutside(){
 }
 function enterInside(){
  isOutside=false;village.visible=false;inside.visible=true;
- camera.position.set(0,1.28,1.05);yaw=0;pitch=0;doorTarget=0;
+ camera.position.set(0,1.34,1.35);yaw=0;pitch=-.20;doorTarget=0;
  $('mapWrap').style.display='none';hint('Ты снова дома. Ты сидишь на стуле за столом. Чай перед тобой, батарея у стены.');
  say('Серёга: «Ну вот, дома. Где мой чай?»');
 }
@@ -396,7 +406,7 @@ function drawMap(){
 
 /* MAIN LOOP */
 let last=performance.now(),guestAcc=0,heatAcc=0,walkPhase=0;
-const baseEye=1.55;
+const baseEye=1.34;
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.05);last=now;
